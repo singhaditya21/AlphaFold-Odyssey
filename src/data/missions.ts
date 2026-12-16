@@ -1,11 +1,12 @@
 import type { OdysseyMission } from '../types/odyssey';
+import { EXTENDED_ODYSSEY_MISSIONS, MISSION_CATEGORIES } from './extendedMissions';
 
 const pubchem2dPng = (drugName: string) =>
   `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(drugName)}/PNG?record_type=2d&image_size=320x320`;
 const chemblSvg = (id: string, drugName?: string) =>
   drugName ? pubchem2dPng(drugName) : `https://www.ebi.ac.uk/chembl/api/data/image/${id}.svg`;
 
-export const ODYSSEY_MISSIONS: OdysseyMission[] = [
+export const CORE_ODYSSEY_MISSIONS: OdysseyMission[] = [
   {
     id: 'kras-sotorasib',
     title: 'Conquering KRAS G12C',
@@ -607,7 +608,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
     title: 'Guardian of the Genome',
     subtitle: 'TP53 Order vs. Intrinsic Disorder (P04637 & 1TUP)',
     tagline: 'Why AlphaFold’s low-pLDDT ribbons are a profound physical signature of signaling disorder—not mere error.',
-    category: 'Structural Genomics',
+    category: 'Structural Icons',
     accentColor: '#F59E0B',
     geneSymbol: 'TP53',
     proteinName: 'Cellular tumor antigen p53',
@@ -972,7 +973,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
     title: 'Cell-Cycle Kinase Engine',
     subtitle: 'CDK2 & Dinaciclib Nanomolar Complex (4KD1)',
     tagline: 'A compact, ultra-well-ordered 298-residue master switch of eukaryotic DNA replication.',
-    category: 'Cell Cycle',
+    category: 'Kinase Design',
     accentColor: '#A855F7',
     geneSymbol: 'CDK2',
     proteinName: 'Cyclin-dependent kinase 2',
@@ -1138,4 +1139,10 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
   },
 ];
 
+export const ODYSSEY_MISSIONS: OdysseyMission[] = [
+  ...CORE_ODYSSEY_MISSIONS,
+  ...EXTENDED_ODYSSEY_MISSIONS,
+];
+
+export { MISSION_CATEGORIES };
 export const DEFAULT_MISSION_ID = ODYSSEY_MISSIONS[0].id;

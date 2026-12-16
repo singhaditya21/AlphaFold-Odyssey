@@ -2,13 +2,13 @@ import {
   Camera,
   Check,
   ChevronDown,
-  Compass,
   Dna,
   Download,
   FileCode2,
   FileText,
   FlaskConical,
   GitCompare,
+  Globe2,
   HelpCircle,
   KeyRound,
   Link2,
@@ -27,7 +27,6 @@ import { searchUniprotProteins, type UniprotSearchCandidate } from '../services/
 import { useOdysseyStore } from '../store/useOdysseyStore';
 
 export const TopCommandBar: React.FC = () => {
-  const [missionMenuOpen, setMissionMenuOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [query, setQuery] = useState('');
@@ -37,7 +36,6 @@ export const TopCommandBar: React.FC = () => {
   const [pdbHits, setPdbHits] = useState<PdbSearchHit[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const missionRef = useRef<HTMLDivElement | null>(null);
   const searchRef = useRef<HTMLDivElement | null>(null);
   const exportRef = useRef<HTMLDivElement | null>(null);
 
@@ -52,13 +50,13 @@ export const TopCommandBar: React.FC = () => {
   const isTourActive = useOdysseyStore((s) => s.isTourActive);
   const engine = useOdysseyStore((s) => s.engine);
 
-  const loadMission = useOdysseyStore((s) => s.loadMission);
   const switchStructureSource = useOdysseyStore((s) => s.switchStructureSource);
   const toggleSuperposition = useOdysseyStore((s) => s.toggleSuperposition);
   const loadCustomAccession = useOdysseyStore((s) => s.loadCustomAccession);
   const loadUploadedFile = useOdysseyStore((s) => s.loadUploadedFile);
   const startOdysseyTour = useOdysseyStore((s) => s.startOdysseyTour);
   const stopOdysseyTour = useOdysseyStore((s) => s.stopOdysseyTour);
+  const setAtlasOpen = useOdysseyStore((s) => s.setAtlasOpen);
   const setApiKeyModalOpen = useOdysseyStore((s) => s.setApiKeyModalOpen);
   const isApiKeyModalOpen = useOdysseyStore((s) => s.isApiKeyModalOpen);
   const setShortcutsOpen = useOdysseyStore((s) => s.setShortcutsOpen);
@@ -81,9 +79,6 @@ export const TopCommandBar: React.FC = () => {
   // Close popovers on outside click
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
-      if (missionRef.current && !missionRef.current.contains(e.target as Node)) {
-        setMissionMenuOpen(false);
-      }
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setSearchOpen(false);
       }
@@ -238,73 +233,31 @@ export const TopCommandBar: React.FC = () => {
           </div>
         </div>
 
-        {/* Mission Selector Dropdown */}
-        <div ref={missionRef} className="relative">
+        {/* Molecular Universe Atlas Button (25 Curated Molecules across 7 Categories + Live DB) */}
+        <div className="relative">
           <button
             type="button"
-            onClick={() => setMissionMenuOpen((v) => !v)}
-            className="glass-panel rounded-xl px-3 py-2 flex items-center gap-2 text-xs hover:border-cyan-400/50 transition cursor-pointer"
+            onClick={() => setAtlasOpen(true)}
+            className="glass-panel rounded-xl px-3 py-2 flex items-center gap-2 text-xs hover:border-cyan-400/55 transition cursor-pointer"
+            title="Open Molecular Universe Atlas (25 Curated Complexes + 200M+ Live DB) — Shortcut: A"
           >
-            <Compass className="w-4 h-4 text-cyan-400 shrink-0" />
-            <div className="text-left leading-tight max-w-[175px] truncate">
+            <Globe2 className="w-4 h-4 text-cyan-400 shrink-0" />
+            <div className="text-left leading-tight max-w-[180px] truncate">
               <div className="font-semibold text-slate-100 truncate">
-                {activeMission ? activeMission.title : 'Explore Flagship Missions'}
+                {activeMission ? activeMission.title : activeModel?.title ?? 'Molecular Atlas'}
               </div>
-              <div className="text-[10px] text-slate-400 font-mono-code truncate">
+              <div className="text-[10px] text-cyan-300/90 font-mono-code truncate">
                 {activeMission
-                  ? `${activeMission.geneSymbol} · ${activeMission.pdbId} / ${activeMission.uniprotId}`
-                  : '6 Curated Drug-Discovery Tours'}
+                  ? `${activeMission.geneSymbol} · ${ODYSSEY_MISSIONS.length}-Molecule Atlas`
+                  : `Browse ${ODYSSEY_MISSIONS.length} Curated + Search DB`}
               </div>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           </button>
-
-          {missionMenuOpen && (
-            <div className="absolute left-0 mt-2 w-[360px] glass-panel rounded-2xl p-2 shadow-2xl border-slate-700/80 space-y-1 z-50">
-              <div className="px-2.5 py-1 text-[10px] font-mono-code uppercase tracking-wider text-slate-400">
-                Curated Structural & Drug-Discovery Missions
-              </div>
-              {ODYSSEY_MISSIONS.map((m) => {
-                const selected = m.id === activeMissionId;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      loadMission(m.id);
-                      setMissionMenuOpen(false);
-                    }}
-                    className={`w-full text-left rounded-xl p-2.5 transition flex items-start gap-2.5 cursor-pointer ${
-                      selected
-                        ? 'bg-cyan-500/15 border border-cyan-400/40'
-                        : 'hover:bg-slate-800/70 border border-transparent'
-                    }`}
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0"
-                      style={{ backgroundColor: m.accentColor }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-xs font-bold text-white truncate">
-                          {m.title}
-                        </span>
-                        <span className="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 shrink-0">
-                          {m.geneSymbol}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-slate-300 truncate">{m.subtitle}</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5 line-clamp-2">{m.tagline}</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
 
-        {/* Guided Odyssey Story Tour Button */}
-        {activeMission && (
+        {/* Guided Odyssey Story Tour Button (works for all 25 curated AND any custom searched protein!) */}
+        {activeModel && (
           <button
             type="button"
             onClick={() => (isTourActive ? stopOdysseyTour() : startOdysseyTour())}

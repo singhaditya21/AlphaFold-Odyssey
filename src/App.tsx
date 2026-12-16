@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ApiKeyModal } from './components/ApiKeyModal';
 import { LeftControlDock } from './components/LeftControlDock';
+import { MolecularAtlasModal } from './components/MolecularAtlasModal';
 import { OdysseyTourBanner } from './components/OdysseyTourBanner';
 import { RightIntelligenceDeck } from './components/RightIntelligenceDeck';
 import { SequenceTrackDock } from './components/SequenceTrackDock';
@@ -37,6 +38,10 @@ export const App: React.FC = () => {
 
       const s = useOdysseyStore.getState();
       switch (e.key) {
+        case 'a':
+        case 'A':
+          s.setAtlasOpen(!s.isAtlasOpen);
+          break;
         case 'l':
         case 'L':
           s.focusBoundLigand();
@@ -73,6 +78,7 @@ export const App: React.FC = () => {
           s.setShortcutsOpen(!s.isShortcutsOpen);
           break;
         case 'Escape':
+          if (s.isAtlasOpen) s.setAtlasOpen(false);
           if (s.isShortcutsOpen) s.setShortcutsOpen(false);
           if (s.isApiKeyModalOpen) s.setApiKeyModalOpen(false);
           break;
@@ -91,6 +97,7 @@ export const App: React.FC = () => {
       <RightIntelligenceDeck />
       <OdysseyTourBanner />
       <SequenceTrackDock />
+      <MolecularAtlasModal />
       <ApiKeyModal />
     </main>
   );

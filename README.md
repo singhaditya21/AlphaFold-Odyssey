@@ -11,8 +11,9 @@
 - **Live Application:** https://singhaditya21.github.io/AlphaFold-Odyssey/
 - **Instant Deep-Link Scenes:**
   - [KRAS G12C Kabsch Superposition + ΔCα Shift + Disease Variants](https://singhaditya21.github.io/AlphaFold-Odyssey/?mission=kras-sotorasib&mode=superpose&color=rmsd_deviation&variants=1)
+  - [GLP-1 Receptor (Ozempic Target) & Oral Agonist Danuglipron Pocket](https://singhaditya21.github.io/AlphaFold-Odyssey/?mission=glp1r-danuglipron&mode=pdb&rep=pocket_focus&surface=pocket_hologram)
   - [TP53 AlphaFold Order vs. Intrinsic Disorder + 2D PAE](https://singhaditya21.github.io/AlphaFold-Odyssey/?mission=tp53-guardian&mode=alphafold&color=plddt)
-  - [BCR-ABL1 & Imatinib (Gleevec) DFG-Out Pocket Hologram](https://singhaditya21.github.io/AlphaFold-Odyssey/?mission=abl1-imatinib&mode=pdb&rep=pocket_focus&surface=pocket_hologram)
+  - [Alzheimer’s Acetylcholinesterase & Donepezil 20 Å Aromatic Gorge](https://singhaditya21.github.io/AlphaFold-Odyssey/?mission=ache-donepezil&mode=pdb&rep=pocket_focus&surface=pocket_hologram)
 
 **AlphaFold Odyssey** is an interactive, real-time WebGL2 structural biology and medicinal chemistry platform that unifies **predicted proteome structures** (AlphaFold Protein Structure Database), **experimental co-crystal & cryo-EM complexes** (RCSB PDB), **functional & clinical variant annotations** (UniProtKB / ClinVar), **clinical drug & nanomolar SAR landscapes** (EMBL-EBI ChEMBL & PubChem), and **multimodal executable 3D AI reasoning** (Google Gemini Vision & Copilot).
 
@@ -49,18 +50,21 @@
 
 ---
 
-## Six Curated Flagship Odyssey Missions
+## 28-Molecule Universe Atlas Across 7 Biological Domains
 
-| Mission | Target | AlphaFold (UniProt) | Holo Crystal (PDB) | Bound Ligand | ChEMBL Target |
-|---|---|---|---|---|---|
-| **Conquering KRAS G12C** | KRAS | `P01116` (189 aa) | `6OIM` | `MOV` (Sotorasib) | `CHEMBL2189121` |
-| **The Gleevec Revolution** | ABL1 | `P00519` (1130 aa) | `2HYY` | `STI` (Imatinib) | `CHEMBL1862` |
-| **Precision Lung Oncology** | EGFR | `P00533` (1210 aa) | `1M17` | `AQ4` (Erlotinib) | `CHEMBL203` |
-| **Guardian of the Genome** | TP53 | `P04637` (393 aa) | `1TUP` | `ZN` ($\text{Zn}^{2+}$ + DNA) | `CHEMBL4096` |
-| **Melanoma Fragment Design** | BRAF | `P15056` (766 aa) | `3OG7` | `032` (Vemurafenib) | `CHEMBL5145` |
-| **Cell-Cycle Kinase Engine** | CDK2 | `P24941` (298 aa) | `4KD1` | `1QK` (Dinaciclib) | `CHEMBL301` |
+Press **`A`** (or open the **Molecular Universe Atlas** in the top bar) to browse 28 curated structural & drug-discovery landmarks across 7 categories—or query **any** of 200M+ AlphaFold / 220k+ RCSB PDB structures live (with auto-generated 4-chapter guided tours for any searched or uploaded protein):
 
-Each mission includes a **4-Chapter Guided Odyssey Story Tour** with choreographed camera flights and shader transitions.
+| Category | Curated Complexes (Holo PDB / AlphaFold UniProt · Bound Modulator) |
+|---|---|
+| **Oncology (5)** | **KRAS G12C** (`6OIM`/`P01116` · Sotorasib) · **EGFR** (`1M17`/`P00533` · Erlotinib) · **BCL-2** (`6O0K`/`P10415` · Venetoclax) · **ESR1** (`3ERT`/`P03372` · Tamoxifen) · **PD-L1** (`5J89`/`Q9NZQ7` · BMS-202) |
+| **Kinase Design (4)** | **BCR-ABL1** (`2HYY`/`P00519` · Imatinib) · **BRAF V600E** (`3OG7`/`P15056` · Vemurafenib) · **CDK2** (`4KD1`/`P24941` · Dinaciclib) · **BTK** (`5P9J`/`Q06187` · Ibrutinib) |
+| **Metabolic & GLP-1 (4)** | **GLP-1R** (`6X1A`/`P43220` · Danuglipron / Ozempic target) · **HMG-CoA Reductase** (`1HWK`/`P04035` · Atorvastatin) · **DPP-4** (`1X70`/`P27487` · Sitagliptin) · **Human Insulin** (`1ZNI`/`P01308` · $\text{Zn}^{2+}$ Hexamer) |
+| **Neuro & GPCRs (4)** | **$\beta_2$-Adrenoceptor** (`2RH1`/`P07550` · Carazolol) · **Acetylcholinesterase** (`4EY7`/`P22303` · Donepezil) · **$\mu$-Opioid GPCR** (`4DKL`/`P35372` · Naloxone pocket) · **MAO-B** (`2V5Z`/`P27338` · Safinamide + FAD) |
+| **Cardio & Rare (3)** | **COX-2** (`3LN1`/`P35354` · Celecoxib) · **Factor Xa** (`2P16`/`P00742` · Apixaban) · **CFTR Channel** (`6O2P`/`P13569` · Ivacaftor) |
+| **Antivirals & Epigenetics (4)** | **CCR5 HIV-1 Co-Receptor** (`4MBS`/`P51681` · Maraviroc) · **BRD4 Bromodomain** (`3MXF`/`O60885` · (+)-JQ1) · **M. tb InhA** (`4TZK`/`P9WGR1` · 3IN + NAD) · **DHFR** (`1U72`/`P00374` · Methotrexate) |
+| **Structural Icons (4)** | **TP53** (`1TUP`/`P04637` · DNA + $\text{Zn}^{2+}$) · **Hemoglobin** (`4HHB`/`P68871` · Heme) · **Green Fluorescent Protein** (`1EMA`/`P42212` · CRO Fluorophore) · **Carbonic Anhydrase II** (`1CIL`/`P00918` · Dorzolamide) |
+
+Each curated and searched structure includes a **4-Chapter Guided Odyssey Story Tour** with choreographed camera flights and shader transitions.
 
 ---
 
@@ -68,6 +72,7 @@ Each mission includes a **4-Chapter Guided Odyssey Story Tour** with choreograph
 
 | Key | Action |
 |---|---|
+| `A` | Open 28-Molecule Universe Atlas & Live Database Explorer |
 | `L` | Fly 3D camera to bound drug / active binding pocket |
 | `S` | Toggle Kabsch 3D SVD Superposition (AlphaFold $\leftrightarrow$ Holo PDB) |
 | `R` | Reset 3D camera & clear domain spotlight |

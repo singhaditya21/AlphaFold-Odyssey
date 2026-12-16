@@ -5,6 +5,7 @@ import { parseStructureText } from '../engine/parsers';
 import type { MolecularUniverseEngine } from '../engine/MolecularUniverseEngine';
 import { fetchAlphaFoldPae, fetchAlphaFoldStructure } from '../services/alphafoldClient';
 import { fetchChemblTargetIntelligence } from '../services/chemblClient';
+import { generateDynamicTourChapters } from '../services/dynamicTourGenerator';
 import { streamCopilotResponse } from '../services/geminiCopilot';
 import { synthesizeStructuralPaeApproximation } from '../services/paeAnalyzer';
 import { fetchPdbStructure } from '../services/pdbClient';
@@ -82,6 +83,7 @@ interface OdysseyState {
   rightTab: RightDeckTab;
   isLeftDockCollapsed: boolean;
   isRightDockCollapsed: boolean;
+  isAtlasOpen: boolean;
   isApiKeyModalOpen: boolean;
   isShortcutsOpen: boolean;
 
@@ -133,6 +135,7 @@ interface OdysseyState {
   setLeftDockCollapsed: (collapsed: boolean) => void;
   setRightDockCollapsed: (collapsed: boolean) => void;
   setSelectedChemblCompound: (chemblId: string) => void;
+  setAtlasOpen: (open: boolean) => void;
   setApiKeyModalOpen: (open: boolean) => void;
   setShortcutsOpen: (open: boolean) => void;
 
@@ -209,6 +212,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   rightTab: 'structure',
   isLeftDockCollapsed: typeof window !== 'undefined' ? window.innerWidth < 1150 : false,
   isRightDockCollapsed: false,
+  isAtlasOpen: false,
   isApiKeyModalOpen: false,
   isShortcutsOpen: false,
 
@@ -873,9 +877,18 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   setTourChapter: async (index) => {
     const state = get();
     const mission = ODYSSEY_MISSIONS.find((m) => m.id === state.activeMissionId);
-    if (!mission) return;
-    const clamped = Math.max(0, Math.min(mission.chapters.length - 1, index));
-    const chapter = mission.chapters[clamped];
+    const chapters = mission
+      ? mission.chapters
+      : state.activeModel
+        ? generateDynamicTourChapters({
+            model: state.activeModel,
+            paeData: state.paeData,
+            uniprotProfile: state.uniprotProfile,
+          })
+        : [];
+    if (chapters.length === 0) return;
+    const clamped = Math.max(0, Math.min(chapters.length - 1, index));
+    const chapter = chapters[clamped];
     set({ tourChapterIndex: clamped, isTourActive: true });
 
     if (chapter.targetStructure === 'superpose') {
@@ -927,6 +940,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
     });
   },
 
+  setAtlasOpen: (open) => set({ isAtlasOpen: open }),
   setApiKeyModalOpen: (open) => set({ isApiKeyModalOpen: open }),
   setShortcutsOpen: (open) => set({ isShortcutsOpen: open }),
 

@@ -16,6 +16,7 @@ export default defineConfig({
         manualChunks: {
           three: ['three'],
           vendor: ['react', 'react-dom', 'zustand', 'lucide-react'],
+          atlas: ['./src/data/missions.ts', './src/data/extendedMissions.ts'],
         },
       },
     },

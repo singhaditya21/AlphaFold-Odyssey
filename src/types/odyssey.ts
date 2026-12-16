@@ -40,12 +40,21 @@ export interface TourChapter {
   cameraDistanceFactor?: number;
 }
 
+export type MissionCategory =
+  | 'Oncology'
+  | 'Kinase Design'
+  | 'Metabolic & GLP-1'
+  | 'Neuro & GPCRs'
+  | 'Cardio & Rare'
+  | 'Antivirals & Epigenetics'
+  | 'Structural Icons';
+
 export interface OdysseyMission {
   id: string;
   title: string;
   subtitle: string;
   tagline: string;
-  category: 'Oncology' | 'Structural Genomics' | 'Cell Cycle' | 'Kinase Design';
+  category: MissionCategory;
   accentColor: string;
   geneSymbol: string;
   proteinName: string;

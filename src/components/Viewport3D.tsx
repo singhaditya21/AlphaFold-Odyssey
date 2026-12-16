@@ -472,6 +472,7 @@ export const Viewport3D: React.FC = () => {
 
             <div className="grid grid-cols-1 gap-1.5 text-xs">
               {[
+                ['A', 'Open 28-Molecule Universe Atlas & Live DB Search'],
                 ['L', 'Fly 3D camera to bound drug / binding pocket'],
                 ['S', 'Toggle Kabsch 3D Superposition (AlphaFold ↔ PDB)'],
                 ['R', 'Reset 3D camera & clear domain spotlight'],

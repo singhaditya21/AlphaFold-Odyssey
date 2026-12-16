@@ -1,24 +1,33 @@
 import { ChevronLeft, ChevronRight, Compass, Sparkles, X } from 'lucide-react';
 import React from 'react';
 import { ODYSSEY_MISSIONS } from '../data/missions';
+import { generateDynamicTourChapters } from '../services/dynamicTourGenerator';
 import { useOdysseyStore } from '../store/useOdysseyStore';
 
 export const OdysseyTourBanner: React.FC = () => {
   const isTourActive = useOdysseyStore((s) => s.isTourActive);
   const activeMissionId = useOdysseyStore((s) => s.activeMissionId);
+  const activeModel = useOdysseyStore((s) => s.activeModel);
+  const paeData = useOdysseyStore((s) => s.paeData);
+  const uniprotProfile = useOdysseyStore((s) => s.uniprotProfile);
   const chapterIndex = useOdysseyStore((s) => s.tourChapterIndex);
   const setTourChapter = useOdysseyStore((s) => s.setTourChapter);
   const stopOdysseyTour = useOdysseyStore((s) => s.stopOdysseyTour);
   const isLeftDockCollapsed = useOdysseyStore((s) => s.isLeftDockCollapsed);
   const isRightDockCollapsed = useOdysseyStore((s) => s.isRightDockCollapsed);
 
-  if (!isTourActive || !activeMissionId) return null;
+  if (!isTourActive) return null;
 
   const mission = ODYSSEY_MISSIONS.find((m) => m.id === activeMissionId);
-  if (!mission) return null;
+  const chapters = mission
+    ? mission.chapters
+    : activeModel
+      ? generateDynamicTourChapters({ model: activeModel, paeData, uniprotProfile })
+      : [];
+  if (chapters.length === 0) return null;
 
-  const chapter = mission.chapters[chapterIndex] ?? mission.chapters[0];
-  const total = mission.chapters.length;
+  const chapter = chapters[chapterIndex] ?? chapters[0];
+  const total = chapters.length;
 
   return (
     <div
@@ -60,7 +69,7 @@ export const OdysseyTourBanner: React.FC = () => {
 
       <div className="mt-3 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          {mission.chapters.map((ch, idx) => (
+          {chapters.map((ch, idx) => (
             <button
               key={ch.id}
               type="button"

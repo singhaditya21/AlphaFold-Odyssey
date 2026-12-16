@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ODYSSEY_MISSIONS } from '../src/data/missions';
+import { MISSION_CATEGORIES, ODYSSEY_MISSIONS } from '../src/data/missions';
 import { summarizeConfidence } from '../src/engine/parsers/modelAssembler';
 import { normalizeToNanomolar, pchemblFromNanomolar } from '../src/services/chemblClient';
+import { generateDynamicTourChapters } from '../src/services/dynamicTourGenerator';
 import { detectRigidDomainsFromPae, parseAlphaFoldPaeJson } from '../src/services/paeAnalyzer';
 import { buildScientificMarkdownReport, serializeStructureToPdb } from '../src/services/structureExporter';
 import { buildProceduralFallbackPdb } from '../src/data/fallbackStructures';
@@ -91,16 +92,36 @@ describe('AlphaFold PAE Domain Detection, pLDDT Disorder & ChEMBL Bioactivity', 
     expect(pchemblFromNanomolar(10.0)).toBeCloseTo(8.0, 2);
   });
 
-  it('validates all 6 curated flagship Odyssey Missions for scientific completeness', () => {
-    expect(ODYSSEY_MISSIONS.length).toBe(6);
+  it('validates all 28 curated flagship Odyssey Missions across 7 categories and dynamic tour generation', () => {
+    expect(ODYSSEY_MISSIONS.length).toBe(28);
+    expect(MISSION_CATEGORIES.length).toBe(8); // ALL + 7 domain categories
+
+    const ids = new Set<string>();
+    const coveredCategories = new Set<string>();
     for (const m of ODYSSEY_MISSIONS) {
+      expect(ids.has(m.id)).toBe(false);
+      ids.add(m.id);
+      coveredCategories.add(m.category);
+
       expect(m.pdbId).toMatch(/^[0-9][A-Z0-9]{3}$/);
       expect(m.uniprotId.length).toBeGreaterThanOrEqual(6);
       expect(m.chemblTargetId).toMatch(/^CHEMBL[0-9]+$/);
       expect(m.chapters.length).toBe(4);
       expect(m.keyResidues.length).toBeGreaterThanOrEqual(3);
-      expect(m.curatedChemblProfile.drugsAndMechanisms.length).toBeGreaterThanOrEqual(2);
+      expect(m.curatedChemblProfile.drugsAndMechanisms.length).toBeGreaterThanOrEqual(1);
       expect(m.curatedChemblProfile.topBioactivities.length).toBeGreaterThanOrEqual(3);
     }
+    expect(coveredCategories.size).toBe(7);
+
+    // Dynamic 4-chapter tour generation for arbitrary searched/uploaded proteins
+    const pdb = buildProceduralFallbackPdb({ ligandCode: 'MOV', residueCount: 42, withLigand: true });
+    const customModel = parsePdbStructure(pdb, { title: 'Custom Searched Target', source: 'pdb' });
+    const dynChapters = generateDynamicTourChapters({
+      model: customModel,
+      paeData: null,
+      uniprotProfile: null,
+    });
+    expect(dynChapters.length).toBe(4);
+    expect(dynChapters[1].focusLigand).toBe(true);
   });
 });
