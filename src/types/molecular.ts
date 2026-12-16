@@ -40,6 +40,7 @@ export interface ResidueRecord {
   center: Vec3;
   isPocket: boolean;
   pocketDistance: number; // Minimum heavy-atom distance to primary bound ligand (Infinity if none)
+  rmsdDeviation?: number; // Per-residue Cα deviation (Å) populated during Kabsch 3D superposition
 }
 
 export interface ChainRecord {

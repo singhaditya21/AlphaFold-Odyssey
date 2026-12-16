@@ -80,7 +80,14 @@ function parseRawUniprotEntry(raw: RawUniprotEntry): UniprotProfile {
     return ra - rb;
   });
 
-  const relevantTypes = new Set(['Active site', 'Binding site', 'Domain', 'Site', 'Mutagenesis']);
+  const relevantTypes = new Set([
+    'Active site',
+    'Binding site',
+    'Domain',
+    'Site',
+    'Mutagenesis',
+    'Natural variant',
+  ]);
   const features: UniprotFeatureAnnotation[] = [];
   for (const f of raw.features ?? []) {
     if (f.type && relevantTypes.has(f.type)) {
@@ -107,7 +114,7 @@ function parseRawUniprotEntry(raw: RawUniprotEntry): UniprotProfile {
     functionSummary,
     pdbCrossRefs: pdbCrossRefs.slice(0, 12),
     chemblTargetId,
-    features: features.slice(0, 24),
+    features: features.slice(0, 36),
   };
 }
 

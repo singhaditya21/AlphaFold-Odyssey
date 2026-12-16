@@ -28,6 +28,12 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
       { resSeq: 95, label: 'HIS 95', role: 'Cryptic surface histidine groove exploited by Sotorasib isopropyl-pyridine' },
       { resSeq: 99, label: 'GLN 99', role: 'Switch-II pocket polar anchor stabilizing quinazolinone core' },
     ],
+    clinicalVariants: [
+      { resSeq: 12, mutation: 'G12C', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'NSCLC & colorectal driver; covalent warhead target of Sotorasib/Adagrasib', source: 'ClinVar / Oncology' },
+      { resSeq: 13, mutation: 'G13D', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'P-loop GTPase-impairing colorectal adenocarcinoma driver', source: 'ClinVar / Oncology' },
+      { resSeq: 61, mutation: 'Q61H', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Switch-II intrinsic GTP-hydrolysis blockade', source: 'ClinVar / Oncology' },
+      { resSeq: 96, mutation: 'Y96D', clinicalSignificance: 'Drug Resistance', phenotype: 'Acquired clinical resistance disrupting Switch-II pocket H-bond/π network', source: 'ClinVar / Oncology' },
+    ],
     chapters: [
       {
         id: 'kras-ch1',
@@ -206,6 +212,12 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
       { resSeq: 381, label: 'ASP 381', role: 'DFG-out motif aspartate engaging Imatinib amide linker' },
       { resSeq: 286, label: 'GLU 286', role: 'αC-helix glutamate forming deep H-bond bridge across the allosteric back pocket' },
       { resSeq: 318, label: 'MET 318', role: 'Kinase hinge methionine anchoring the pyridine-pyrimidine headgroup' },
+    ],
+    clinicalVariants: [
+      { resSeq: 315, mutation: 'T315I', clinicalSignificance: 'Drug Resistance', phenotype: 'Gatekeeper steric clash conferring resistance to Imatinib/Dasatinib; sensitive to Ponatinib', source: 'ClinVar / Oncology' },
+      { resSeq: 255, mutation: 'E255K', clinicalSignificance: 'Drug Resistance', phenotype: 'P-loop conformational destabilization reducing Imatinib affinity in CML', source: 'ClinVar / Oncology' },
+      { resSeq: 253, mutation: 'Y253H', clinicalSignificance: 'Drug Resistance', phenotype: 'Disrupts P-loop aromatic cage required for Type-II DFG-out binding', source: 'ClinVar / Oncology' },
+      { resSeq: 359, mutation: 'F359V', clinicalSignificance: 'Drug Resistance', phenotype: 'Catalytic cleft contact loss against Imatinib piperazine tail', source: 'ClinVar / Oncology' },
     ],
     chapters: [
       {
@@ -407,6 +419,12 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
       { resSeq: 721, label: 'LYS 721 (745)', role: 'Catalytic β3-strand lysine forming active-conformation salt bridge' },
       { resSeq: 773, label: 'CYS 773 (797)', role: 'Solvent-front cysteine targeted covalently by 3rd-gen Osimertinib' },
     ],
+    clinicalVariants: [
+      { resSeq: 766, mutation: 'T790M (766)', clinicalSignificance: 'Drug Resistance', phenotype: 'Gatekeeper mutation driving >50% of 1st-gen Erlotinib/Gefitinib resistance', source: 'ClinVar / Oncology' },
+      { resSeq: 834, mutation: 'L858R (834)', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Activation-loop NSCLC driver stabilizing active αC-in kinase state', source: 'ClinVar / Oncology' },
+      { resSeq: 773, mutation: 'C797S (773)', clinicalSignificance: 'Drug Resistance', phenotype: 'Abolishes covalent acrylamide bond of 3rd-gen Osimertinib', source: 'ClinVar / Oncology' },
+      { resSeq: 695, mutation: 'G719S (695)', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'P-loop activating lung adenocarcinoma missense mutation', source: 'ClinVar / Oncology' },
+    ],
     chapters: [
       {
         id: 'egfr-ch1',
@@ -606,6 +624,13 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
       { resSeq: 273, label: 'ARG 273', role: 'Phosphate-backbone DNA contact hotspot (R273H/C)' },
       { resSeq: 176, label: 'CYS 176', role: 'Tetrahedral Zn²⁺ coordination anchor stabilizing L2/L3 DNA-binding loops' },
     ],
+    clinicalVariants: [
+      { resSeq: 175, mutation: 'R175H', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Structural Zn²⁺-pocket collapse; top Li-Fraumeni & somatic tumor hotspot', source: 'ClinVar / Oncology' },
+      { resSeq: 220, mutation: 'Y220C', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Creates druggable β-sandwich surface crevice targeted by Rezatapopt', source: 'ClinVar / Oncology' },
+      { resSeq: 245, mutation: 'G245S', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Disrupts L3 minor-groove DNA-recognition backbone turn', source: 'ClinVar / Oncology' },
+      { resSeq: 248, mutation: 'R248Q', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Most frequent human cancer missense mutation; abolishes minor-groove DNA contact', source: 'ClinVar / Oncology' },
+      { resSeq: 273, mutation: 'R273H', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Eliminates DNA phosphate-backbone salt bridge while preserving global fold', source: 'ClinVar / Oncology' },
+    ],
     chapters: [
       {
         id: 'p53-ch1',
@@ -771,6 +796,11 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
       { resSeq: 594, label: 'ASP 594', role: 'DFG aspartate engaging propyl-sulfonamide tail inside induced αC-out pocket' },
       { resSeq: 529, label: 'THR 529', role: 'BRAF gatekeeper residue flanking the difluorophenyl linker' },
       { resSeq: 600, label: 'GLU 600 (V600E)', role: 'Oncogenic phosphomimetic activation-segment mutation driving constitutive signaling' },
+    ],
+    clinicalVariants: [
+      { resSeq: 600, mutation: 'V600E', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Hallmark melanoma/thyroid phosphomimetic driver (>50% of cutaneous melanomas)', source: 'ClinVar / Oncology' },
+      { resSeq: 601, mutation: 'K601E', clinicalSignificance: 'Pathogenic / Oncogenic', phenotype: 'Class-II dimer-dependent BRAF activation-loop oncogene', source: 'ClinVar / Oncology' },
+      { resSeq: 529, mutation: 'T529N', clinicalSignificance: 'Drug Resistance', phenotype: 'Gatekeeper steric hindrance against Type-I.5 sulfonamide inhibitors', source: 'ClinVar / Oncology' },
     ],
     chapters: [
       {
@@ -958,6 +988,11 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
       { resSeq: 33, label: 'LYS 33', role: 'Catalytic lysine engaging pyridine N-oxide moiety' },
       { resSeq: 80, label: 'PHE 80', role: 'Bulky phenylalanine gatekeeper shaping the flat purine-mimetic pocket' },
       { resSeq: 145, label: 'ASP 145', role: 'DFG motif aspartate coordinating active-site Mg²⁺/ligand polar network' },
+    ],
+    clinicalVariants: [
+      { resSeq: 80, mutation: 'F80G', clinicalSignificance: 'Functional Hotspot', phenotype: 'Analog-sensitive gatekeeper pocket expansion for chemical-genetic probes', source: 'ClinVar / Oncology' },
+      { resSeq: 160, mutation: 'T160E', clinicalSignificance: 'Functional Hotspot', phenotype: 'T-loop CAK-phosphorylation site governing full Cyclin-CDK2 catalytic activation', source: 'ClinVar / Oncology' },
+      { resSeq: 145, mutation: 'D145N', clinicalSignificance: 'Functional Hotspot', phenotype: 'Dominant-negative catalytic DFG Mg²⁺-chelating loss-of-function variant', source: 'ClinVar / Oncology' },
     ],
     chapters: [
       {

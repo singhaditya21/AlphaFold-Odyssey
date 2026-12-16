@@ -9,6 +9,7 @@ import { streamCopilotResponse } from '../services/geminiCopilot';
 import { synthesizeStructuralPaeApproximation } from '../services/paeAnalyzer';
 import { fetchPdbStructure } from '../services/pdbClient';
 import { fetchUniprotProfile } from '../services/uniprotClient';
+import { parseUrlSceneState, syncBrowserUrl } from '../services/urlStateSync';
 import type { ChemblTargetProfile, UniprotProfile } from '../types/bioactivity';
 import type { PaeData, StructureModel, SuperpositionResult, Vec3 } from '../types/molecular';
 import type {
@@ -60,6 +61,7 @@ interface OdysseyState {
   qualityPreset: QualityPreset;
   showInteractions: boolean;
   show3DLabels: boolean;
+  showVariantMarkers: boolean;
   autoRotate: boolean;
   thermalDisorder: boolean;
   signalWave: boolean;
@@ -86,8 +88,11 @@ interface OdysseyState {
   // Gemini AI Copilot
   copilotMessages: CopilotMessage[];
   isCopilotStreaming: boolean;
+  attachVisionSnapshot: boolean;
 
   // Actions
+  bootFromUrlOrDefault: () => Promise<void>;
+  getShareableSceneUrl: () => string;
   loadMission: (missionId: string, preferredMode?: 'pdb' | 'alphafold') => Promise<void>;
   switchStructureSource: (mode: 'pdb' | 'alphafold') => Promise<void>;
   loadCustomAccession: (params: {
@@ -106,6 +111,7 @@ interface OdysseyState {
   setQualityPreset: (preset: QualityPreset) => void;
   setShowInteractions: (show: boolean) => void;
   setShow3DLabels: (show: boolean) => void;
+  setShowVariantMarkers: (show: boolean) => void;
   setAutoRotate: (enabled: boolean) => void;
   setThermalDisorder: (enabled: boolean) => void;
   setSignalWave: (enabled: boolean) => void;
@@ -131,6 +137,7 @@ interface OdysseyState {
   setShortcutsOpen: (open: boolean) => void;
 
   sendCopilotPrompt: (prompt: string) => Promise<void>;
+  setAttachVisionSnapshot: (attach: boolean) => void;
   executeSceneCommand: (cmd: SceneActionCommand) => Promise<void>;
 }
 
@@ -184,6 +191,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   qualityPreset: 'balanced',
   showInteractions: true,
   show3DLabels: true,
+  showVariantMarkers: false,
   autoRotate: false,
   thermalDisorder: false,
   signalWave: true,
@@ -219,6 +227,65 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
     },
   ],
   isCopilotStreaming: false,
+  attachVisionSnapshot: false,
+
+  getShareableSceneUrl: () => {
+    const s = get();
+    const resSeq =
+      s.selectedResidueIndex !== null && s.activeModel?.residues[s.selectedResidueIndex]
+        ? s.activeModel.residues[s.selectedResidueIndex].resSeq
+        : undefined;
+    return syncBrowserUrl({
+      missionId: s.activeMissionId ?? undefined,
+      pdbId: s.activeMissionId ? undefined : s.activeModel?.pdbId,
+      uniprotId: s.activeMissionId ? undefined : s.activeModel?.uniprotId,
+      mode: s.isSuperposed ? 'superpose' : s.activeMode === 'upload' ? undefined : s.activeMode,
+      representation: s.representation,
+      colorScheme: s.colorScheme,
+      surfaceMode: s.surfaceMode,
+      showVariants: s.showVariantMarkers,
+      focusResidue: resSeq,
+    });
+  },
+
+  bootFromUrlOrDefault: async () => {
+    const parsed =
+      typeof window !== 'undefined' ? parseUrlSceneState(window.location.search) : {};
+
+    if (parsed.showVariants !== undefined) {
+      set({ showVariantMarkers: parsed.showVariants });
+    }
+
+    if (parsed.missionId && ODYSSEY_MISSIONS.some((m) => m.id === parsed.missionId)) {
+      const baseMode = parsed.mode === 'alphafold' ? 'alphafold' : 'pdb';
+      await get().loadMission(parsed.missionId, parsed.mode ? baseMode : undefined);
+    } else if (parsed.pdbId || parsed.uniprotId) {
+      await get().loadCustomAccession({
+        pdbId: parsed.pdbId,
+        uniprotId: parsed.uniprotId,
+        preferSource: parsed.mode === 'alphafold' ? 'alphafold' : 'pdb',
+      });
+    } else {
+      await get().loadMission(DEFAULT_MISSION_ID);
+    }
+
+    if (parsed.mode === 'superpose' && !get().isSuperposed) {
+      await get().toggleSuperposition();
+    }
+    if (parsed.representation) {
+      get().setRepresentation(parsed.representation);
+    }
+    if (parsed.colorScheme) {
+      get().setColorScheme(parsed.colorScheme);
+    }
+    if (parsed.surfaceMode) {
+      get().setSurfaceMode(parsed.surfaceMode);
+    }
+    if (parsed.focusResidue) {
+      get().engine?.flyToResidue(parsed.focusResidue);
+    }
+    get().getShareableSceneUrl();
+  },
 
   loadMission: async (missionId, preferredMode) => {
     const mission = ODYSSEY_MISSIONS.find((m) => m.id === missionId) ?? ODYSSEY_MISSIONS[0];
@@ -303,6 +370,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
         warningBanner: warning,
       });
       get().engine?.setStructure(model, { fitCamera: true });
+      get().getShareableSceneUrl();
     } else {
       const af = await fetchAlphaFoldStructure(mission.uniprotId);
       if (activeLoadRequestToken !== token) return;
@@ -317,6 +385,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
         isLoadingPae: Boolean(af.paeUrl),
       });
       get().engine?.setStructure(af.model, { fitCamera: true });
+      get().getShareableSceneUrl();
 
       if (af.paeUrl) {
         fetchAlphaFoldPae(af.paeUrl, af.model)
@@ -390,6 +459,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
       });
       get().engine?.setColorScheme('secondary_structure');
       get().engine?.setStructure(model, { fitCamera: true });
+      get().getShareableSceneUrl();
     } else {
       if (!uniprotId) {
         set({ warningBanner: 'No UniProt accession linked to fetch an AlphaFold model.' });
@@ -429,6 +499,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
       get().engine?.setColorScheme('plddt');
       get().engine?.setSurfaceMode('none');
       get().engine?.setStructure(af.model, { fitCamera: true });
+      get().getShareableSceneUrl();
 
       if (af.paeUrl) {
         fetchAlphaFoldPae(af.paeUrl, af.model)
@@ -661,6 +732,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
         eng.setStructure(pdbModel, { fitCamera: true });
         eng.setSuperposedModel(alignedMobileModel);
       }
+      get().getShareableSceneUrl();
     } catch (err) {
       set({
         isLoadingStructure: false,
@@ -672,16 +744,19 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   setRepresentation: (rep) => {
     set({ representation: rep });
     get().engine?.setRepresentation(rep);
+    get().getShareableSceneUrl();
   },
 
   setColorScheme: (scheme) => {
     set({ colorScheme: scheme });
     get().engine?.setColorScheme(scheme);
+    get().getShareableSceneUrl();
   },
 
   setSurfaceMode: (mode) => {
     set({ surfaceMode: mode });
     get().engine?.setSurfaceMode(mode);
+    get().getShareableSceneUrl();
   },
 
   setQualityPreset: (preset) => {
@@ -695,6 +770,11 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   },
 
   setShow3DLabels: (show) => set({ show3DLabels: show }),
+
+  setShowVariantMarkers: (show) => {
+    set({ showVariantMarkers: show });
+    get().getShareableSceneUrl();
+  },
 
   setAutoRotate: (enabled) => {
     set({ autoRotate: enabled });
@@ -850,9 +930,14 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   setApiKeyModalOpen: (open) => set({ isApiKeyModalOpen: open }),
   setShortcutsOpen: (open) => set({ isShortcutsOpen: open }),
 
+  setAttachVisionSnapshot: (attach) => set({ attachVisionSnapshot: attach }),
+
   sendCopilotPrompt: async (prompt) => {
     const trimmed = prompt.trim();
     if (!trimmed || get().isCopilotStreaming) return;
+
+    const shouldCaptureVision = get().attachVisionSnapshot;
+    const visionDataUrl = shouldCaptureVision ? (get().engine?.captureSnapshotDataUrl() ?? null) : null;
 
     const userMsg: CopilotMessage = {
       id: `u-${Date.now()}`,
@@ -860,6 +945,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
       content: trimmed,
       timestamp: Date.now(),
       source: 'local_intelligence',
+      attachedVisionSnapshot: Boolean(visionDataUrl),
     };
 
     const assistantId = `a-${Date.now() + 1}`;
@@ -889,6 +975,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
     const result = await streamCopilotResponse({
       userPrompt: trimmed,
       history: prevHistory,
+      visionSnapshotDataUrl: visionDataUrl,
       context: {
         model: state.activeModel,
         mission,
@@ -908,6 +995,65 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
 
     set((s) => ({
       isCopilotStreaming: false,
+  attachVisionSnapshot: false,
+
+  getShareableSceneUrl: () => {
+    const s = get();
+    const resSeq =
+      s.selectedResidueIndex !== null && s.activeModel?.residues[s.selectedResidueIndex]
+        ? s.activeModel.residues[s.selectedResidueIndex].resSeq
+        : undefined;
+    return syncBrowserUrl({
+      missionId: s.activeMissionId ?? undefined,
+      pdbId: s.activeMissionId ? undefined : s.activeModel?.pdbId,
+      uniprotId: s.activeMissionId ? undefined : s.activeModel?.uniprotId,
+      mode: s.isSuperposed ? 'superpose' : s.activeMode === 'upload' ? undefined : s.activeMode,
+      representation: s.representation,
+      colorScheme: s.colorScheme,
+      surfaceMode: s.surfaceMode,
+      showVariants: s.showVariantMarkers,
+      focusResidue: resSeq,
+    });
+  },
+
+  bootFromUrlOrDefault: async () => {
+    const parsed =
+      typeof window !== 'undefined' ? parseUrlSceneState(window.location.search) : {};
+
+    if (parsed.showVariants !== undefined) {
+      set({ showVariantMarkers: parsed.showVariants });
+    }
+
+    if (parsed.missionId && ODYSSEY_MISSIONS.some((m) => m.id === parsed.missionId)) {
+      const baseMode = parsed.mode === 'alphafold' ? 'alphafold' : 'pdb';
+      await get().loadMission(parsed.missionId, parsed.mode ? baseMode : undefined);
+    } else if (parsed.pdbId || parsed.uniprotId) {
+      await get().loadCustomAccession({
+        pdbId: parsed.pdbId,
+        uniprotId: parsed.uniprotId,
+        preferSource: parsed.mode === 'alphafold' ? 'alphafold' : 'pdb',
+      });
+    } else {
+      await get().loadMission(DEFAULT_MISSION_ID);
+    }
+
+    if (parsed.mode === 'superpose' && !get().isSuperposed) {
+      await get().toggleSuperposition();
+    }
+    if (parsed.representation) {
+      get().setRepresentation(parsed.representation);
+    }
+    if (parsed.colorScheme) {
+      get().setColorScheme(parsed.colorScheme);
+    }
+    if (parsed.surfaceMode) {
+      get().setSurfaceMode(parsed.surfaceMode);
+    }
+    if (parsed.focusResidue) {
+      get().engine?.flyToResidue(parsed.focusResidue);
+    }
+    get().getShareableSceneUrl();
+  },
       copilotMessages: s.copilotMessages.map((m) =>
         m.id === assistantId
           ? {

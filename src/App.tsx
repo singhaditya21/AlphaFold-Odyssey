@@ -6,15 +6,14 @@ import { RightIntelligenceDeck } from './components/RightIntelligenceDeck';
 import { SequenceTrackDock } from './components/SequenceTrackDock';
 import { TopCommandBar } from './components/TopCommandBar';
 import { Viewport3D } from './components/Viewport3D';
-import { DEFAULT_MISSION_ID } from './data/missions';
 import { useOdysseyStore } from './store/useOdysseyStore';
 
 export const App: React.FC = () => {
-  const loadMission = useOdysseyStore((s) => s.loadMission);
+  const bootFromUrlOrDefault = useOdysseyStore((s) => s.bootFromUrlOrDefault);
 
   useEffect(() => {
-    loadMission(DEFAULT_MISSION_ID);
-  }, [loadMission]);
+    bootFromUrlOrDefault();
+  }, [bootFromUrlOrDefault]);
 
   // Responsive narrow-viewport auto-collapse so split-screen tabs always keep a generous 3D viewport
   useEffect(() => {
@@ -61,6 +60,10 @@ export const App: React.FC = () => {
         case 'b':
         case 'B':
           s.setShow3DLabels(!s.show3DLabels);
+          break;
+        case 'v':
+        case 'V':
+          s.setShowVariantMarkers(!s.showVariantMarkers);
           break;
         case ' ':
           e.preventDefault();

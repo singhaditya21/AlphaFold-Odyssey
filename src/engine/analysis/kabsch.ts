@@ -409,18 +409,29 @@ export function superposeStructures(
     }
   }
 
+  const targetDevByResIndex = new Map<number, number>();
+  const mobileDevByResIndex = new Map<number, number>();
+
   const perResidueDeviations = pairs.map((p) => {
     const tp = transformPoint(p.mobileCa, fit);
     const dist = Math.sqrt(
       (tp.x - p.targetCa.x) ** 2 + (tp.y - p.targetCa.y) ** 2 + (tp.z - p.targetCa.z) ** 2,
     );
+    const rounded = Number(dist.toFixed(2));
+    targetDevByResIndex.set(p.targetRes.index, rounded);
+    mobileDevByResIndex.set(p.mobileRes.index, rounded);
     return {
       targetResSeq: p.targetRes.resSeq,
       mobileResSeq: p.mobileRes.resSeq,
       singleLetter: p.targetRes.singleLetter,
-      distance: Number(dist.toFixed(2)),
+      distance: rounded,
     };
   });
+
+  // Annotate targetModel residues in-place with per-residue ΔCα deviation for 3D RMSD heatmap coloring
+  for (const r of targetModel.residues) {
+    r.rmsdDeviation = targetDevByResIndex.get(r.index);
+  }
 
   // Clone mobileModel with transformed coordinates
   const transformedAtoms = mobileModel.atoms.map((a) => {
@@ -431,6 +442,7 @@ export function superposeStructures(
   const transformedResidues = mobileModel.residues.map((r) => ({
     ...r,
     center: transformPoint(r.center, fit),
+    rmsdDeviation: mobileDevByResIndex.get(r.index),
   }));
 
   const transformedLigands = mobileModel.ligands.map((l) => ({

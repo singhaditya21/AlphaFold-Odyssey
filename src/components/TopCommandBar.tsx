@@ -1,5 +1,6 @@
 import {
   Camera,
+  Check,
   ChevronDown,
   Compass,
   Dna,
@@ -10,6 +11,7 @@ import {
   GitCompare,
   HelpCircle,
   KeyRound,
+  Link2,
   Loader2,
   Play,
   Search,
@@ -27,6 +29,7 @@ import { useOdysseyStore } from '../store/useOdysseyStore';
 export const TopCommandBar: React.FC = () => {
   const [missionMenuOpen, setMissionMenuOpen] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -59,6 +62,18 @@ export const TopCommandBar: React.FC = () => {
   const setApiKeyModalOpen = useOdysseyStore((s) => s.setApiKeyModalOpen);
   const isApiKeyModalOpen = useOdysseyStore((s) => s.isApiKeyModalOpen);
   const setShortcutsOpen = useOdysseyStore((s) => s.setShortcutsOpen);
+  const getShareableSceneUrl = useOdysseyStore((s) => s.getShareableSceneUrl);
+
+  const handleCopyShareLink = async () => {
+    const shareUrl = getShareableSceneUrl();
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      // Fallback if clipboard API restricted
+    }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 1800);
+  };
 
   const activeMission = ODYSSEY_MISSIONS.find((m) => m.id === activeMissionId);
   const hasGeminiKey = Boolean(getStoredGeminiApiKey()) || isApiKeyModalOpen === false && Boolean(getStoredGeminiApiKey());
@@ -478,6 +493,20 @@ export const TopCommandBar: React.FC = () => {
           title="Upload local .PDB or .mmCIF structure"
         >
           <Upload className="w-4 h-4" />
+        </button>
+
+        {/* Share Deep-Link Scene URL */}
+        <button
+          type="button"
+          onClick={handleCopyShareLink}
+          className={`glass-panel rounded-xl p-2.5 transition cursor-pointer ${
+            copiedLink
+              ? 'text-emerald-300 border-emerald-400/60 bg-emerald-500/20'
+              : 'text-slate-300 hover:text-cyan-300 hover:border-cyan-400/45'
+          }`}
+          title="Copy shareable deep-link URL for current 3D scene"
+        >
+          {copiedLink ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
         </button>
 
         {/* Export Dropdown (PNG Snapshot, Aligned .PDB, Scientific Markdown Brief) */}

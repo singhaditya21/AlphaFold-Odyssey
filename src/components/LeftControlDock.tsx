@@ -10,6 +10,7 @@ import {
   RotateCcw,
   RotateCw,
   Ruler,
+  ShieldAlert,
   Sliders,
   Sparkles,
   Tag,
@@ -31,6 +32,7 @@ const COLOR_SCHEMES: Array<{ id: ColorScheme; label: string }> = [
   { id: 'plddt', label: 'AlphaFold pLDDT' },
   { id: 'secondary_structure', label: 'Secondary Structure' },
   { id: 'pocket_spotlight', label: 'Pocket Spotlight' },
+  { id: 'rmsd_deviation', label: 'ΔCα Shift (Superpose)' },
   { id: 'hydrophobicity', label: 'Hydrophobicity' },
   { id: 'chain', label: 'Chain Architecture' },
   { id: 'element', label: 'CPK Element' },
@@ -54,6 +56,7 @@ export const LeftControlDock: React.FC = () => {
   const qualityPreset = useOdysseyStore((s) => s.qualityPreset);
   const showInteractions = useOdysseyStore((s) => s.showInteractions);
   const show3DLabels = useOdysseyStore((s) => s.show3DLabels);
+  const showVariantMarkers = useOdysseyStore((s) => s.showVariantMarkers);
   const thermalDisorder = useOdysseyStore((s) => s.thermalDisorder);
   const signalWave = useOdysseyStore((s) => s.signalWave);
   const autoRotate = useOdysseyStore((s) => s.autoRotate);
@@ -66,6 +69,7 @@ export const LeftControlDock: React.FC = () => {
   const setQualityPreset = useOdysseyStore((s) => s.setQualityPreset);
   const setShowInteractions = useOdysseyStore((s) => s.setShowInteractions);
   const setShow3DLabels = useOdysseyStore((s) => s.setShow3DLabels);
+  const setShowVariantMarkers = useOdysseyStore((s) => s.setShowVariantMarkers);
   const setThermalDisorder = useOdysseyStore((s) => s.setThermalDisorder);
   const setSignalWave = useOdysseyStore((s) => s.setSignalWave);
   const setAutoRotate = useOdysseyStore((s) => s.setAutoRotate);
@@ -185,6 +189,19 @@ export const LeftControlDock: React.FC = () => {
               </span>
             </div>
           )}
+          {colorScheme === 'rmsd_deviation' && (
+            <div className="pt-1 flex items-center justify-between text-[10px] font-mono-code text-slate-300">
+              <span className="flex items-center gap-1">
+                <i className="w-2 h-2 rounded-full bg-[#1d63ed] inline-block" /> &lt;1.2Å Rigid
+              </span>
+              <span className="flex items-center gap-1">
+                <i className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> 1.2–3Å
+              </span>
+              <span className="flex items-center gap-1">
+                <i className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> &gt;3Å Shift
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Holographic GLSL Surface */}
@@ -241,6 +258,19 @@ export const LeftControlDock: React.FC = () => {
               checked={show3DLabels}
               onChange={(e) => setShow3DLabels(e.target.checked)}
               className="accent-emerald-400 cursor-pointer"
+            />
+          </label>
+
+          <label className="flex items-center justify-between text-xs text-slate-300 py-1 cursor-pointer">
+            <span className="flex items-center gap-1.5" title="Clinical oncology & drug-resistance variant 3D markers (V)">
+              <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
+              Disease Variants
+            </span>
+            <input
+              type="checkbox"
+              checked={showVariantMarkers}
+              onChange={(e) => setShowVariantMarkers(e.target.checked)}
+              className="accent-rose-400 cursor-pointer"
             />
           </label>
 

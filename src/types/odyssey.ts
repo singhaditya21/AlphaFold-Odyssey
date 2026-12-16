@@ -15,7 +15,8 @@ export type ColorScheme =
   | 'hydrophobicity'
   | 'element'
   | 'bfactor'
-  | 'pocket_spotlight';
+  | 'pocket_spotlight'
+  | 'rmsd_deviation';
 
 export type SurfaceMode = 'none' | 'pocket_hologram' | 'full_electrostatic' | 'full_plddt';
 
@@ -60,6 +61,7 @@ export interface OdysseyMission {
     label: string;
     role: string;
   }>;
+  clinicalVariants?: ClinicalVariantSite[];
   chapters: TourChapter[];
   curatedChemblProfile: ChemblTargetProfile;
 }
@@ -120,6 +122,14 @@ export interface CopilotActionChip {
   command: SceneActionCommand;
 }
 
+export interface ClinicalVariantSite {
+  resSeq: number;
+  mutation: string; // e.g., "G12C", "T315I", "L858R", "R175H"
+  clinicalSignificance: 'Pathogenic / Oncogenic' | 'Drug Resistance' | 'Functional Hotspot';
+  phenotype: string;
+  source: 'ClinVar / Oncology' | 'UniProt Variant';
+}
+
 export interface CopilotMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -128,4 +138,5 @@ export interface CopilotMessage {
   source: 'gemini' | 'local_intelligence';
   actions?: CopilotActionChip[];
   isStreaming?: boolean;
+  attachedVisionSnapshot?: boolean;
 }

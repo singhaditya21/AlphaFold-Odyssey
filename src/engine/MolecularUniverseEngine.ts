@@ -65,6 +65,7 @@ export class MolecularUniverseEngine {
   private superposeGroup = new THREE.Group();
   private surfaceGroup = new THREE.Group();
   private interactionGroup = new THREE.Group();
+  private variantGroup = new THREE.Group();
   private measurementGroup = new THREE.Group();
   private selectionMarker: THREE.Mesh;
 
@@ -162,6 +163,7 @@ export class MolecularUniverseEngine {
     this.scene.add(this.superposeGroup);
     this.scene.add(this.surfaceGroup);
     this.scene.add(this.interactionGroup);
+    this.scene.add(this.variantGroup);
     this.scene.add(this.measurementGroup);
 
     // Glowing 3D residue selection beacon
@@ -279,6 +281,39 @@ export class MolecularUniverseEngine {
   public setMeasureMode(enabled: boolean): void {
     this.measureMode = enabled;
     this.renderer.domElement.style.cursor = enabled ? 'crosshair' : 'grab';
+  }
+
+  public setVariantMarkers(positions: Vec3[]): void {
+    this.disposeGroup(this.variantGroup);
+    if (positions.length === 0) return;
+
+    const coreGeo = new THREE.SphereGeometry(0.68, 18, 18);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0xf43f5e,
+      emissive: 0xe11d48,
+      emissiveIntensity: 0.75,
+      roughness: 0.2,
+    });
+
+    const haloGeo = new THREE.SphereGeometry(1.18, 18, 18);
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: 0xfb7185,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    });
+
+    for (const pos of positions) {
+      const core = new THREE.Mesh(coreGeo.clone(), coreMat.clone());
+      core.position.set(pos.x, pos.y, pos.z);
+      const halo = new THREE.Mesh(haloGeo.clone(), haloMat.clone());
+      halo.position.set(pos.x, pos.y, pos.z);
+      this.variantGroup.add(core, halo);
+    }
+    coreGeo.dispose();
+    coreMat.dispose();
+    haloGeo.dispose();
+    haloMat.dispose();
   }
 
   public setSpatialAnchors(anchors: Anchor3DLabelSpec[]): void {
@@ -459,6 +494,7 @@ export class MolecularUniverseEngine {
     this.disposeGroup(this.superposeGroup);
     this.disposeGroup(this.surfaceGroup);
     this.disposeGroup(this.interactionGroup);
+    this.disposeGroup(this.variantGroup);
     this.disposeGroup(this.measurementGroup);
     this.nebula.dispose();
     this.particles.dispose();
@@ -878,6 +914,12 @@ export class MolecularUniverseEngine {
     if (this.selectionMarker.visible) {
       const pulse = 1.0 + 0.18 * Math.sin(elapsed * 4.2);
       this.selectionMarker.scale.setScalar(pulse);
+    }
+    if (this.variantGroup.children.length > 0) {
+      const vPulse = 1.0 + 0.14 * Math.sin(elapsed * 3.4);
+      for (let i = 1; i < this.variantGroup.children.length; i += 2) {
+        this.variantGroup.children[i].scale.setScalar(vPulse);
+      }
     }
 
     this.projectSpatialLabels(false);

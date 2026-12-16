@@ -76,6 +76,7 @@ const VALID_COLORS = new Set<ColorScheme>([
   'element',
   'bfactor',
   'pocket_spotlight',
+  'rmsd_deviation',
 ]);
 
 const VALID_REPS = new Set<RenderRepresentation>([
@@ -396,6 +397,47 @@ export function generateLocalStructuralAnalysis(
 }
 
 /**
+ * Builds the Gemini API `contents` payload, attaching an inline PNG base64 part
+ * when Multimodal 3D Viewport Vision is active.
+ */
+export function buildGeminiRequestContents(options: {
+  userPrompt: string;
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
+  visionSnapshotDataUrl?: string | null;
+}): Array<{
+  role: string;
+  parts: Array<{ text?: string; inline_data?: { mime_type: string; data: string } }>;
+}> {
+  const historyTurns = options.history.slice(-6).map((msg) => ({
+    role: msg.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: msg.content }],
+  }));
+
+  const userParts: Array<{ text?: string; inline_data?: { mime_type: string; data: string } }> = [];
+  const snap = options.visionSnapshotDataUrl?.trim();
+  if (snap && snap.startsWith('data:image/png;base64,')) {
+    const base64Data = snap.slice('data:image/png;base64,'.length);
+    if (base64Data.length > 32) {
+      userParts.push({
+        inline_data: {
+          mime_type: 'image/png',
+          data: base64Data,
+        },
+      });
+    }
+  }
+  userParts.push({ text: options.userPrompt });
+
+  return [
+    ...historyTurns,
+    {
+      role: 'user',
+      parts: userParts,
+    },
+  ];
+}
+
+/**
  * Queries Gemini via Server-Sent Events streaming when an API key is available,
  * seamlessly falling back to the Local Structural Intelligence Engine when keyless or offline.
  */
@@ -403,6 +445,7 @@ export async function streamCopilotResponse(options: {
   userPrompt: string;
   history: Array<{ role: 'user' | 'assistant'; content: string }>;
   context: CopilotStructuralContext;
+  visionSnapshotDataUrl?: string | null;
   onToken: (partialCleanText: string) => void;
 }): Promise<{
   finalText: string;
@@ -412,27 +455,30 @@ export async function streamCopilotResponse(options: {
   const apiKey = getStoredGeminiApiKey();
   if (!apiKey) {
     const local = generateLocalStructuralAnalysis(options.userPrompt, options.context);
-    options.onToken(local.content);
+    const visionNote = options.visionSnapshotDataUrl
+      ? '*(3D WebGL frame captured — add a Gemini API key via the top-right key icon to enable multimodal pixel-level Gemini Vision analysis alongside the live structural telemetry below.)*\n\n'
+      : '';
+    const text = visionNote + local.content;
+    options.onToken(text);
     return {
-      finalText: local.content,
+      finalText: text,
       actions: local.actions,
       source: 'local_intelligence',
     };
   }
 
   const modelId = getStoredGeminiModel();
-  const systemInstruction = buildSystemInstruction(options.context);
+  const systemInstruction =
+    buildSystemInstruction(options.context) +
+    (options.visionSnapshotDataUrl
+      ? '\nNOTE: The user attached a live PNG snapshot of their current 3D WebGL viewport. Reference visible 3D structural features, colors, surfaces, or pocket orientation from the image alongside the coordinate metrics.'
+      : '');
 
-  const contents = [
-    ...options.history.slice(-6).map((msg) => ({
-      role: msg.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: msg.content }],
-    })),
-    {
-      role: 'user',
-      parts: [{ text: options.userPrompt }],
-    },
-  ];
+  const contents = buildGeminiRequestContents({
+    userPrompt: options.userPrompt,
+    history: options.history,
+    visionSnapshotDataUrl: options.visionSnapshotDataUrl,
+  });
 
   const endpoint =
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}` +

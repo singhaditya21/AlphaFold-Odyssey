@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ODYSSEY_MISSIONS } from '../data/missions';
 import { MolecularUniverseEngine } from '../engine/MolecularUniverseEngine';
 import { getPlddtColorHex } from '../engine/geometry/colorPalettes';
+import { resolveClinicalVariantsOnModel } from '../services/variantResolver';
 import { useOdysseyStore } from '../store/useOdysseyStore';
 import type { Anchor3DLabelSpec, Projected3DLabel } from '../types/odyssey';
 
@@ -36,7 +37,9 @@ export const Viewport3D: React.FC = () => {
   const isLeftDockCollapsed = useOdysseyStore((s) => s.isLeftDockCollapsed);
   const isRightDockCollapsed = useOdysseyStore((s) => s.isRightDockCollapsed);
   const activeMissionId = useOdysseyStore((s) => s.activeMissionId);
+  const uniprotProfile = useOdysseyStore((s) => s.uniprotProfile);
   const show3DLabels = useOdysseyStore((s) => s.show3DLabels);
+  const showVariantMarkers = useOdysseyStore((s) => s.showVariantMarkers);
   const isShortcutsOpen = useOdysseyStore((s) => s.isShortcutsOpen);
   const setShortcutsOpen = useOdysseyStore((s) => s.setShortcutsOpen);
 
@@ -44,6 +47,19 @@ export const Viewport3D: React.FC = () => {
     activeModel?.ligands.find((l) => l.id === activeModel.primaryLigandId) ??
     activeModel?.ligands[0] ??
     null;
+
+  const resolvedVariants = useMemo(() => {
+    const mission = ODYSSEY_MISSIONS.find((m) => m.id === activeMissionId) ?? null;
+    return resolveClinicalVariantsOnModel({
+      model: activeModel,
+      mission,
+      uniprotProfile,
+    });
+  }, [activeModel, activeMissionId, uniprotProfile]);
+
+  useEffect(() => {
+    engineRef?.setVariantMarkers(showVariantMarkers ? resolvedVariants.map((v) => v.position) : []);
+  }, [engineRef, showVariantMarkers, resolvedVariants]);
 
   // Build 3D spatial anchor specs for bound ligand, key catalytic hotspots, and 3D laser-ruler midpoints
   const spatialAnchors = useMemo<Anchor3DLabelSpec[]>(() => {
@@ -107,8 +123,27 @@ export const Viewport3D: React.FC = () => {
       });
     }
 
+    if (showVariantMarkers) {
+      for (const rv of resolvedVariants) {
+        // Replace or enrich existing hotspot pin at same residue with explicit mutation badge
+        const existingIdx = anchors.findIndex((a) => a.resSeq === rv.matchedResSeq);
+        const variantPin: Anchor3DLabelSpec = {
+          id: `var-${rv.site.mutation}-${rv.matchedResSeq}`,
+          text: `⚠ ${rv.site.mutation}`,
+          kind: 'measurement',
+          position: rv.position,
+          resSeq: rv.matchedResSeq,
+        };
+        if (existingIdx >= 0) {
+          anchors[existingIdx] = variantPin;
+        } else {
+          anchors.push(variantPin);
+        }
+      }
+    }
+
     return anchors;
-  }, [activeModel, activeMissionId, primaryLigand, show3DLabels, measurements]);
+  }, [activeModel, activeMissionId, primaryLigand, show3DLabels, measurements, showVariantMarkers, resolvedVariants]);
 
   useEffect(() => {
     engineRef?.setSpatialAnchors(spatialAnchors);
@@ -443,6 +478,7 @@ export const Viewport3D: React.FC = () => {
                 ['M', 'Toggle 3D Laser Distance Ruler'],
                 ['D', 'Toggle pLDDT Thermal Disorder GLSL motion'],
                 ['B', 'Toggle floating 3D Spatial Callout Labels'],
+                ['V', 'Toggle Clinical / Oncology Variant 3D Markers'],
                 ['Space', 'Toggle turntable orbital auto-rotation'],
                 ['?', 'Show / hide this keyboard shortcuts guide'],
               ].map(([key, desc]) => (

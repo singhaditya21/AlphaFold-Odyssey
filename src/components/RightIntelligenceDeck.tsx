@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   Bot,
+  Camera,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -9,13 +10,16 @@ import {
   KeyRound,
   Layers,
   Loader2,
+  Palette,
   Send,
+  ShieldAlert,
   Sparkles,
   Target,
 } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ODYSSEY_MISSIONS } from '../data/missions';
 import { getStoredGeminiApiKey } from '../services/geminiCopilot';
+import { resolveClinicalVariantsOnModel } from '../services/variantResolver';
 import { useOdysseyStore } from '../store/useOdysseyStore';
 import { LipinskiRadarChart } from './LipinskiRadarChart';
 import { PaeHeatmapCanvas } from './PaeHeatmapCanvas';
@@ -101,13 +105,29 @@ export const RightIntelligenceDeck: React.FC = () => {
 
   const copilotMessages = useOdysseyStore((s) => s.copilotMessages);
   const isCopilotStreaming = useOdysseyStore((s) => s.isCopilotStreaming);
+  const attachVisionSnapshot = useOdysseyStore((s) => s.attachVisionSnapshot);
+  const setAttachVisionSnapshot = useOdysseyStore((s) => s.setAttachVisionSnapshot);
   const sendCopilotPrompt = useOdysseyStore((s) => s.sendCopilotPrompt);
   const executeSceneCommand = useOdysseyStore((s) => s.executeSceneCommand);
   const setApiKeyModalOpen = useOdysseyStore((s) => s.setApiKeyModalOpen);
+  const colorScheme = useOdysseyStore((s) => s.colorScheme);
+  const setColorScheme = useOdysseyStore((s) => s.setColorScheme);
+  const showVariantMarkers = useOdysseyStore((s) => s.showVariantMarkers);
+  const setShowVariantMarkers = useOdysseyStore((s) => s.setShowVariantMarkers);
   const engine = useOdysseyStore((s) => s.engine);
 
-  const activeMission = ODYSSEY_MISSIONS.find((m) => m.id === activeMissionId);
+  const activeMission = ODYSSEY_MISSIONS.find((m) => m.id === activeMissionId) ?? null;
   const hasGeminiKey = Boolean(getStoredGeminiApiKey());
+
+  const resolvedVariants = useMemo(
+    () =>
+      resolveClinicalVariantsOnModel({
+        model: activeModel,
+        mission: activeMission,
+        uniprotProfile,
+      }),
+    [activeModel, activeMission, uniprotProfile],
+  );
 
   useEffect(() => {
     if (rightTab === 'copilot') {
@@ -249,22 +269,41 @@ export const RightIntelligenceDeck: React.FC = () => {
                     })()}
                   </div>
 
-                  {/* Top Induced-Fit Loop Shift Hotspots */}
-                  <div className="flex flex-wrap gap-1 pt-0.5">
-                    {[...superpositionResult.perResidueDeviations]
-                      .sort((a, b) => b.distance - a.distance)
-                      .slice(0, 3)
-                      .map((peak) => (
-                        <button
-                          key={peak.targetResSeq}
-                          type="button"
-                          onClick={() => engine?.flyToResidue(peak.targetResSeq)}
-                          className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-slate-900/90 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 cursor-pointer"
-                        >
-                          {peak.singleLetter}
-                          {peak.targetResSeq}: Δ{peak.distance} Å
-                        </button>
-                      ))}
+                  {/* Top Induced-Fit Loop Shift Hotspots + 1-Click 3D ΔCα Ribbon Color Button */}
+                  <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+                    <div className="flex flex-wrap gap-1">
+                      {[...superpositionResult.perResidueDeviations]
+                        .sort((a, b) => b.distance - a.distance)
+                        .slice(0, 3)
+                        .map((peak) => (
+                          <button
+                            key={peak.targetResSeq}
+                            type="button"
+                            onClick={() => engine?.flyToResidue(peak.targetResSeq)}
+                            className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-slate-900/90 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 cursor-pointer"
+                          >
+                            {peak.singleLetter}
+                            {peak.targetResSeq}: Δ{peak.distance} Å
+                          </button>
+                        ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setColorScheme(
+                          colorScheme === 'rmsd_deviation' ? 'secondary_structure' : 'rmsd_deviation',
+                        )
+                      }
+                      className={`px-2 py-0.5 rounded text-[10px] font-mono-code border flex items-center gap-1 transition cursor-pointer ${
+                        colorScheme === 'rmsd_deviation'
+                          ? 'bg-rose-500/25 border-rose-400 text-rose-200'
+                          : 'bg-cyan-500/15 border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/25'
+                      }`}
+                    >
+                      <Palette className="w-3 h-3" />
+                      {colorScheme === 'rmsd_deviation' ? '3D ΔCα Active' : 'Color 3D by ΔCα'}
+                    </button>
                   </div>
                 </div>
               )}
@@ -375,6 +414,61 @@ export const RightIntelligenceDeck: React.FC = () => {
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">{kr.role}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Clinical Oncology & Drug-Resistance Variants 3D Overlay Card */}
+              {resolvedVariants.length > 0 && (
+                <div className="rounded-xl bg-slate-900/70 border border-slate-800/90 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-display font-bold text-slate-100 flex items-center gap-1.5">
+                      <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
+                      Disease & Resistance Variants ({resolvedVariants.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowVariantMarkers(!showVariantMarkers)}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-mono-code border transition cursor-pointer ${
+                        showVariantMarkers
+                          ? 'bg-rose-500/25 border-rose-400 text-rose-200'
+                          : 'bg-slate-950 border-slate-700 text-slate-400 hover:text-rose-200'
+                      }`}
+                    >
+                      {showVariantMarkers ? '3D Pins On' : 'Show in 3D'}
+                    </button>
+                  </div>
+
+                  <div className="space-y-1.5 max-h-[195px] overflow-y-auto pr-0.5">
+                    {resolvedVariants.map((rv) => (
+                      <button
+                        key={`${rv.site.mutation}-${rv.matchedResSeq}`}
+                        type="button"
+                        onClick={() => {
+                          if (!showVariantMarkers) setShowVariantMarkers(true);
+                          engine?.flyToResidue(rv.matchedResSeq, rv.chainId);
+                        }}
+                        className="w-full text-left rounded-lg bg-slate-950/75 hover:bg-rose-500/15 border border-slate-800 hover:border-rose-400/40 p-2 transition cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono-code text-xs font-semibold text-rose-300">
+                            {rv.site.mutation}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-mono-code border ${
+                              rv.site.clinicalSignificance === 'Drug Resistance'
+                                ? 'bg-amber-500/20 text-amber-300 border-amber-400/35'
+                                : 'bg-rose-500/20 text-rose-300 border-rose-400/35'
+                            }`}
+                          >
+                            {rv.site.clinicalSignificance}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                          {rv.site.phenotype}
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -632,7 +726,15 @@ export const RightIntelligenceDeck: React.FC = () => {
                 )}
 
                 {msg.role === 'user' ? (
-                  <div>{msg.content}</div>
+                  <div className="space-y-1">
+                    {msg.attachedVisionSnapshot && (
+                      <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-950/80 border border-cyan-400/40 text-[9px] font-mono-code text-cyan-300">
+                        <Camera className="w-2.5 h-2.5" />
+                        Live 3D WebGL Frame Attached
+                      </div>
+                    )}
+                    <div>{msg.content}</div>
+                  </div>
                 ) : (
                   <FormattedCopilotText text={msg.content} />
                 )}
@@ -681,13 +783,29 @@ export const RightIntelligenceDeck: React.FC = () => {
                 sendCopilotPrompt(inputPrompt);
                 setInputPrompt('');
               }}
-              className="flex items-center gap-2"
+              className="flex items-center gap-1.5"
             >
+              <button
+                type="button"
+                onClick={() => setAttachVisionSnapshot(!attachVisionSnapshot)}
+                className={`p-2 rounded-xl border transition cursor-pointer shrink-0 ${
+                  attachVisionSnapshot
+                    ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
+                    : 'bg-slate-900/90 border-slate-700/80 text-slate-400 hover:text-cyan-300'
+                }`}
+                title="Attach live 3D WebGL viewport snapshot for Multimodal Gemini Vision analysis"
+              >
+                <Camera className="w-4 h-4" />
+              </button>
               <input
                 type="text"
                 value={inputPrompt}
                 onChange={(e) => setInputPrompt(e.target.value)}
-                placeholder="Ask about pocket contacts, pLDDT, RMSD, or SAR..."
+                placeholder={
+                  attachVisionSnapshot
+                    ? 'Ask Gemini Vision about this 3D camera view...'
+                    : 'Ask about pocket contacts, pLDDT, RMSD, or SAR...'
+                }
                 className="flex-1 bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400/60 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none"
               />
               <button

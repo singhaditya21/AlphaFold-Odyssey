@@ -107,6 +107,26 @@ export function resolveResidueColor(
       return outColor.setHex(0x334155); // Subdued architectural slate-indigo scaffold
     }
 
+    case 'rmsd_deviation': {
+      if (residue.rmsdDeviation === undefined) {
+        return outColor.setHex(0x334155); // Unaligned terminal segment
+      }
+      const d = residue.rmsdDeviation;
+      if (d <= 1.2) {
+        scratchColorA.setHex(0x1d63ed); // Rigid core sapphire
+        scratchColorB.setHex(0x38bdf8); // Low-shift cyan
+        return outColor.copy(scratchColorA).lerp(scratchColorB, d / 1.2);
+      }
+      if (d <= 2.8) {
+        scratchColorA.setHex(0x38bdf8);
+        scratchColorB.setHex(0xf59e0b); // Medium shift amber
+        return outColor.copy(scratchColorA).lerp(scratchColorB, (d - 1.2) / 1.6);
+      }
+      scratchColorA.setHex(0xf59e0b);
+      scratchColorB.setHex(0xf43f5e); // Large induced-fit loop flip crimson-rose
+      return outColor.copy(scratchColorA).lerp(scratchColorB, Math.min(1, (d - 2.8) / 2.2));
+    }
+
     case 'element':
     default: {
       return outColor.setHex(0x60a5fa);
