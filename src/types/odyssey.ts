@@ -1,0 +1,116 @@
+import type { ChemblTargetProfile } from './bioactivity';
+import type { Vec3 } from './molecular';
+
+export type RenderRepresentation =
+  | 'cartoon'
+  | 'ball_and_stick'
+  | 'spacefill'
+  | 'backbone_trace'
+  | 'pocket_focus';
+
+export type ColorScheme =
+  | 'plddt'
+  | 'secondary_structure'
+  | 'chain'
+  | 'hydrophobicity'
+  | 'element'
+  | 'bfactor'
+  | 'pocket_spotlight';
+
+export type SurfaceMode = 'none' | 'pocket_hologram' | 'full_electrostatic' | 'full_plddt';
+
+export type QualityPreset = 'ultra' | 'balanced' | 'performance';
+
+export type RightDeckTab = 'structure' | 'chembl' | 'copilot';
+
+export interface TourChapter {
+  id: string;
+  title: string;
+  badge: string;
+  narrative: string;
+  scientificInsight: string;
+  targetStructure?: 'pdb' | 'alphafold' | 'superpose';
+  representation?: RenderRepresentation;
+  colorScheme?: ColorScheme;
+  surfaceMode?: SurfaceMode;
+  focusResidueRange?: [number, number];
+  focusLigand?: boolean;
+  thermalDisorder?: boolean;
+  cameraDistanceFactor?: number;
+}
+
+export interface OdysseyMission {
+  id: string;
+  title: string;
+  subtitle: string;
+  tagline: string;
+  category: 'Oncology' | 'Structural Genomics' | 'Cell Cycle' | 'Kinase Design';
+  accentColor: string;
+  geneSymbol: string;
+  proteinName: string;
+  uniprotId: string;
+  pdbId: string;
+  ligandCode: string;
+  ligandName: string;
+  ligandChemblId: string;
+  chemblTargetId: string;
+  defaultMode: 'pdb' | 'alphafold';
+  keyResidues: Array<{
+    resSeq: number;
+    label: string;
+    role: string;
+  }>;
+  chapters: TourChapter[];
+  curatedChemblProfile: ChemblTargetProfile;
+}
+
+export interface DistanceMeasurement {
+  id: string;
+  labelA: string;
+  labelB: string;
+  posA: Vec3;
+  posB: Vec3;
+  distance: number; // Angstroms
+}
+
+export interface HoverInspection {
+  residueIndex: number;
+  chainId: string;
+  resName: string;
+  resSeq: number;
+  singleLetter: string;
+  plddt: number;
+  secondaryStructure: string;
+  isPocket: boolean;
+  atomName?: string;
+  element?: string;
+  isLigand?: boolean;
+  screenX: number;
+  screenY: number;
+}
+
+export type SceneActionCommand =
+  | { type: 'fly_to_residue'; resSeq: number; chainId?: string }
+  | { type: 'highlight_range'; startRes: number; endRes: number; label?: string }
+  | { type: 'focus_ligand' }
+  | { type: 'set_color_scheme'; scheme: ColorScheme }
+  | { type: 'set_representation'; representation: RenderRepresentation }
+  | { type: 'set_surface_mode'; surface: SurfaceMode }
+  | { type: 'toggle_superposition' }
+  | { type: 'toggle_thermal_disorder'; enabled?: boolean }
+  | { type: 'reset_camera' };
+
+export interface CopilotActionChip {
+  label: string;
+  command: SceneActionCommand;
+}
+
+export interface CopilotMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: number;
+  source: 'gemini' | 'local_intelligence';
+  actions?: CopilotActionChip[];
+  isStreaming?: boolean;
+}
