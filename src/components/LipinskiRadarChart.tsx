@@ -22,7 +22,13 @@ export const LipinskiRadarChart: React.FC<LipinskiRadarChartProps> = ({
   imageUrl,
   properties,
 }) => {
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+
+  React.useEffect(() => {
+    setImgLoaded(false);
+    setImgFailed(false);
+  }, [imageUrl]);
 
   const axes: AxisSpec[] = [
     { label: 'MW', unit: 'Da', value: properties.molecularWeight ?? 0, ro5Max: 500, scaleMax: 750 },
@@ -84,20 +90,34 @@ export const LipinskiRadarChart: React.FC<LipinskiRadarChartProps> = ({
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 items-center">
-        {/* 2D Chemical Structure SVG from EBI ChEMBL */}
-        <div className="h-[138px] rounded-lg bg-white/95 p-2 flex items-center justify-center overflow-hidden border border-slate-700/50">
-          {!imgFailed ? (
+        {/* 2D Chemical Structure Depiction (PubChem 2D PNG / ChEMBL SVG + Instant Blueprint Fallback) */}
+        <div className="relative h-[138px] rounded-lg bg-slate-950/90 p-2 flex items-center justify-center overflow-hidden border border-slate-700/70">
+          {!imgFailed && (
             <img
               key={imageUrl}
               src={imageUrl}
               alt={`${moleculeName} 2D chemical structure`}
+              onLoad={() => setImgLoaded(true)}
               onError={() => setImgFailed(true)}
-              className="max-h-full max-w-full object-contain"
+              className={`w-full h-full object-contain rounded bg-white/95 p-1 transition-opacity duration-200 ${
+                imgLoaded ? 'opacity-100' : 'opacity-0 absolute inset-0'
+              }`}
             />
-          ) : (
-            <div className="text-center text-slate-700 text-xs font-mono-code px-2">
-              <div className="font-bold">{moleculeName}</div>
-              <div className="text-[10px] mt-1">{properties.fullMolFormula ?? moleculeChemblId}</div>
+          )}
+          {(!imgLoaded || imgFailed) && (
+            <div className="text-center px-2 space-y-1.5">
+              <svg viewBox="0 0 64 44" className="w-14 h-10 mx-auto stroke-cyan-400 fill-none" strokeWidth="2">
+                <polygon points="18,8 30,15 30,29 18,36 6,29 6,15" />
+                <polygon points="30,15 42,8 54,15 54,29 42,36 30,29" />
+                <circle cx="18" cy="22" r="5" strokeOpacity="0.5" />
+                <line x1="54" y1="15" x2="61" y2="11" stroke="#34d399" />
+              </svg>
+              <div className="text-[11px] font-display font-bold text-cyan-200 truncate">
+                {moleculeName}
+              </div>
+              <div className="text-[10px] font-mono-code text-slate-400">
+                {properties.fullMolFormula ?? moleculeChemblId}
+              </div>
             </div>
           )}
         </div>

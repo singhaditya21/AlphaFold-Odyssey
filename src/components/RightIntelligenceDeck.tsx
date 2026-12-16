@@ -5,6 +5,7 @@ import {
   ChevronRight,
   ExternalLink,
   FlaskConical,
+  GitCompare,
   KeyRound,
   Layers,
   Loader2,
@@ -76,7 +77,8 @@ const QUICK_PROMPTS = [
 ];
 
 export const RightIntelligenceDeck: React.FC = () => {
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useOdysseyStore((s) => s.isRightDockCollapsed);
+  const setCollapsed = useOdysseyStore((s) => s.setRightDockCollapsed);
   const [inputPrompt, setInputPrompt] = useState('');
   const chatBottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -85,6 +87,8 @@ export const RightIntelligenceDeck: React.FC = () => {
 
   const activeMissionId = useOdysseyStore((s) => s.activeMissionId);
   const activeModel = useOdysseyStore((s) => s.activeModel);
+  const isSuperposed = useOdysseyStore((s) => s.isSuperposed);
+  const superpositionResult = useOdysseyStore((s) => s.superpositionResult);
   const paeData = useOdysseyStore((s) => s.paeData);
   const isLoadingPae = useOdysseyStore((s) => s.isLoadingPae);
   const highlightedRange = useOdysseyStore((s) => s.highlightedRange);
@@ -207,6 +211,64 @@ export const RightIntelligenceDeck: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
           {activeModel ? (
             <>
+              {/* Kabsch 3D Conformational Shift (ΔCα) Sparkline Card when Superposed */}
+              {isSuperposed && superpositionResult && superpositionResult.perResidueDeviations.length > 0 && (
+                <div className="rounded-xl bg-violet-950/40 border border-violet-400/35 p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-display font-bold text-violet-100 flex items-center gap-1.5">
+                      <GitCompare className="w-3.5 h-3.5 text-cyan-300" />
+                      Conformational Shift (ΔCα)
+                    </span>
+                    <span className="font-mono-code text-xs font-semibold text-cyan-300">
+                      RMSD {superpositionResult.rmsd} Å
+                    </span>
+                  </div>
+
+                  {/* Interactive SVG Per-Residue ΔCα Bar Profile */}
+                  <div className="h-14 w-full rounded-lg bg-slate-950/80 border border-slate-800/80 px-1.5 pt-2 pb-1 flex items-end gap-[1px] overflow-hidden">
+                    {(() => {
+                      const devs = superpositionResult.perResidueDeviations;
+                      const step = Math.max(1, Math.ceil(devs.length / 72));
+                      const sampled = devs.filter((_, idx) => idx % step === 0);
+                      return sampled.map((d) => {
+                        const clamped = Math.min(8, d.distance);
+                        const hPct = Math.max(8, (clamped / 8) * 100);
+                        const barColor =
+                          d.distance >= 3.0 ? '#f43f5e' : d.distance >= 1.6 ? '#f59e0b' : '#38bdf8';
+                        return (
+                          <button
+                            key={d.targetResSeq}
+                            type="button"
+                            onClick={() => engine?.flyToResidue(d.targetResSeq)}
+                            title={`Res ${d.singleLetter}${d.targetResSeq}: ΔCα = ${d.distance} Å (click to inspect)`}
+                            style={{ height: `${hPct}%`, backgroundColor: barColor }}
+                            className="flex-1 min-w-[2px] rounded-t-xs opacity-85 hover:opacity-100 cursor-pointer"
+                          />
+                        );
+                      });
+                    })()}
+                  </div>
+
+                  {/* Top Induced-Fit Loop Shift Hotspots */}
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {[...superpositionResult.perResidueDeviations]
+                      .sort((a, b) => b.distance - a.distance)
+                      .slice(0, 3)
+                      .map((peak) => (
+                        <button
+                          key={peak.targetResSeq}
+                          type="button"
+                          onClick={() => engine?.flyToResidue(peak.targetResSeq)}
+                          className="px-2 py-0.5 rounded text-[10px] font-mono-code bg-slate-900/90 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 cursor-pointer"
+                        >
+                          {peak.singleLetter}
+                          {peak.targetResSeq}: Δ{peak.distance} Å
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+
               {/* Confidence / B-Factor Distribution Card */}
               <div className="rounded-xl bg-slate-900/70 border border-slate-800/90 p-3 space-y-2">
                 <div className="flex items-center justify-between">

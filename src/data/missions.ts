@@ -1,6 +1,9 @@
 import type { OdysseyMission } from '../types/odyssey';
 
-const chemblSvg = (id: string) => `https://www.ebi.ac.uk/chembl/api/data/image/${id}.svg`;
+const pubchem2dPng = (drugName: string) =>
+  `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(drugName)}/PNG?record_type=2d&image_size=320x320`;
+const chemblSvg = (id: string, drugName?: string) =>
+  drugName ? pubchem2dPng(drugName) : `https://www.ebi.ac.uk/chembl/api/data/image/${id}.svg`;
 
 export const ODYSSEY_MISSIONS: OdysseyMission[] = [
   {
@@ -94,7 +97,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           maxPhase: 4,
           firstApproval: 2021,
           pdbLigandCode: 'MOV',
-          imageUrl: chemblSvg('CHEMBL4535758'),
+          imageUrl: chemblSvg('CHEMBL4535758', 'sotorasib'),
           properties: {
             molecularWeight: 560.6,
             alogp: 4.48,
@@ -115,7 +118,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           actionType: 'INHIBITOR',
           maxPhase: 4,
           firstApproval: 2022,
-          imageUrl: chemblSvg('CHEMBL4585668'),
+          imageUrl: chemblSvg('CHEMBL4585668', 'adagrasib'),
           properties: {
             molecularWeight: 604.1,
             alogp: 4.74,
@@ -141,7 +144,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 7.85,
           assayDescription: 'Inhibition of KRAS G12C cellular ERK phosphorylation',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL4585668'),
+          imageUrl: chemblSvg('CHEMBL4585668', 'adagrasib'),
         },
         {
           activityId: 'kras-2',
@@ -153,7 +156,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 7.66,
           assayDescription: 'Covalent inhibition of GDP-bound KRAS G12C signaling',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL4535758'),
+          imageUrl: chemblSvg('CHEMBL4535758', 'sotorasib'),
         },
         {
           activityId: 'kras-3',
@@ -273,7 +276,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           maxPhase: 4,
           firstApproval: 2001,
           pdbLigandCode: 'STI',
-          imageUrl: chemblSvg('CHEMBL941'),
+          imageUrl: chemblSvg('CHEMBL941', 'imatinib'),
           properties: {
             molecularWeight: 493.6,
             alogp: 4.59,
@@ -294,7 +297,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           actionType: 'INHIBITOR',
           maxPhase: 4,
           firstApproval: 2006,
-          imageUrl: chemblSvg('CHEMBL1421'),
+          imageUrl: chemblSvg('CHEMBL1421', 'dasatinib'),
           properties: {
             molecularWeight: 488.0,
             alogp: 3.31,
@@ -315,7 +318,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           actionType: 'INHIBITOR',
           maxPhase: 4,
           firstApproval: 2012,
-          imageUrl: chemblSvg('CHEMBL1171837'),
+          imageUrl: chemblSvg('CHEMBL1171837', 'ponatinib'),
           properties: {
             molecularWeight: 532.6,
             alogp: 4.69,
@@ -341,7 +344,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 9.10,
           assayDescription: 'Recombinant human ABL1 kinase enzymatic assay',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL1421'),
+          imageUrl: chemblSvg('CHEMBL1421', 'dasatinib'),
         },
         {
           activityId: 'abl-2',
@@ -353,7 +356,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 8.80,
           assayDescription: 'Inhibition of ABL1 T315I gatekeeper mutant kinase',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL1171837'),
+          imageUrl: chemblSvg('CHEMBL1171837', 'ponatinib'),
         },
         {
           activityId: 'abl-3',
@@ -377,7 +380,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 7.42,
           assayDescription: 'Inhibition of purified human ABL1 tyrosine kinase domain',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL941'),
+          imageUrl: chemblSvg('CHEMBL941', 'imatinib'),
         },
       ],
     },
@@ -472,7 +475,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           maxPhase: 4,
           firstApproval: 2004,
           pdbLigandCode: 'AQ4',
-          imageUrl: chemblSvg('CHEMBL553'),
+          imageUrl: chemblSvg('CHEMBL553', 'erlotinib'),
           properties: {
             molecularWeight: 393.4,
             alogp: 3.41,
@@ -493,7 +496,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           actionType: 'INHIBITOR',
           maxPhase: 4,
           firstApproval: 2003,
-          imageUrl: chemblSvg('CHEMBL939'),
+          imageUrl: chemblSvg('CHEMBL939', 'gefitinib'),
           properties: {
             molecularWeight: 446.9,
             alogp: 4.28,
@@ -514,7 +517,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           actionType: 'INHIBITOR',
           maxPhase: 4,
           firstApproval: 2015,
-          imageUrl: chemblSvg('CHEMBL3353410'),
+          imageUrl: chemblSvg('CHEMBL3353410', 'osimertinib'),
           properties: {
             molecularWeight: 499.6,
             alogp: 4.51,
@@ -540,7 +543,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 8.70,
           assayDescription: 'Purified human EGFR intracellular kinase domain inhibition',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL553'),
+          imageUrl: chemblSvg('CHEMBL553', 'erlotinib'),
         },
         {
           activityId: 'egfr-2',
@@ -552,7 +555,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 8.89,
           assayDescription: 'EGFR L858R/T790M double-mutant kinase enzymatic assay',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL3353410'),
+          imageUrl: chemblSvg('CHEMBL3353410', 'osimertinib'),
         },
         {
           activityId: 'egfr-3',
@@ -576,7 +579,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 8.68,
           assayDescription: 'ATP-competitive binding to human EGFR catalytic cleft',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL939'),
+          imageUrl: chemblSvg('CHEMBL939', 'gefitinib'),
         },
       ],
     },
@@ -672,7 +675,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           mechanismOfAction: 'Mutant p53 covalent cysteine reactivator restoring wild-type conformation',
           actionType: 'ACTIVATOR',
           maxPhase: 3,
-          imageUrl: chemblSvg('CHEMBL2105717'),
+          imageUrl: chemblSvg('CHEMBL2105717', 'eprenetapopt'),
           properties: {
             molecularWeight: 199.2,
             alogp: -0.71,
@@ -692,7 +695,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           mechanismOfAction: 'MDM2-p53 protein-protein interaction antagonist stabilizing wild-type p53',
           actionType: 'INHIBITOR',
           maxPhase: 3,
-          imageUrl: chemblSvg('CHEMBL3545110'),
+          imageUrl: chemblSvg('CHEMBL3545110', 'idasanutlin'),
           properties: {
             molecularWeight: 616.5,
             alogp: 5.51,
@@ -730,7 +733,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 8.22,
           assayDescription: 'Disruption of p53-MDM2 regulatory complex',
           maxPhase: 3,
-          imageUrl: chemblSvg('CHEMBL3545110'),
+          imageUrl: chemblSvg('CHEMBL3545110', 'idasanutlin'),
         },
         {
           activityId: 'p53-3',
@@ -837,7 +840,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           maxPhase: 4,
           firstApproval: 2011,
           pdbLigandCode: '032',
-          imageUrl: chemblSvg('CHEMBL1229517'),
+          imageUrl: chemblSvg('CHEMBL1229517', 'vemurafenib'),
           properties: {
             molecularWeight: 489.9,
             alogp: 5.05,
@@ -858,7 +861,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           actionType: 'INHIBITOR',
           maxPhase: 4,
           firstApproval: 2013,
-          imageUrl: chemblSvg('CHEMBL2028663'),
+          imageUrl: chemblSvg('CHEMBL2028663', 'dabrafenib'),
           properties: {
             molecularWeight: 519.6,
             alogp: 5.14,
@@ -879,7 +882,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           actionType: 'INHIBITOR',
           maxPhase: 4,
           firstApproval: 2018,
-          imageUrl: chemblSvg('CHEMBL3301610'),
+          imageUrl: chemblSvg('CHEMBL3301610', 'encorafenib'),
           properties: {
             molecularWeight: 540.0,
             alogp: 3.74,
@@ -905,7 +908,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 9.46,
           assayDescription: 'Cell-free BRAF V600E enzymatic kinase assay',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL3301610'),
+          imageUrl: chemblSvg('CHEMBL3301610', 'encorafenib'),
         },
         {
           activityId: 'braf-2',
@@ -917,7 +920,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 9.19,
           assayDescription: 'Purified human BRAF V600E catalytic inhibition',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL2028663'),
+          imageUrl: chemblSvg('CHEMBL2028663', 'dabrafenib'),
         },
         {
           activityId: 'braf-3',
@@ -929,7 +932,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 7.51,
           assayDescription: 'BRAF V600E kinase enzymatic assay',
           maxPhase: 4,
-          imageUrl: chemblSvg('CHEMBL1229517'),
+          imageUrl: chemblSvg('CHEMBL1229517', 'vemurafenib'),
         },
       ],
     },
@@ -1023,7 +1026,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           actionType: 'INHIBITOR',
           maxPhase: 3,
           pdbLigandCode: '1QK',
-          imageUrl: chemblSvg('CHEMBL1688530'),
+          imageUrl: chemblSvg('CHEMBL1688530', 'dinaciclib'),
           properties: {
             molecularWeight: 396.5,
             alogp: 2.52,
@@ -1043,7 +1046,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           mechanismOfAction: 'Purine-scaffold Cyclin-dependent kinase 2 inhibitor',
           actionType: 'INHIBITOR',
           maxPhase: 2,
-          imageUrl: chemblSvg('CHEMBL14762'),
+          imageUrl: chemblSvg('CHEMBL14762', 'roscovitine'),
           properties: {
             molecularWeight: 354.5,
             alogp: 3.21,
@@ -1069,7 +1072,7 @@ export const ODYSSEY_MISSIONS: OdysseyMission[] = [
           pchemblValue: 9.00,
           assayDescription: 'Inhibition of human CDK2/Cyclin E kinase complex',
           maxPhase: 3,
-          imageUrl: chemblSvg('CHEMBL1688530'),
+          imageUrl: chemblSvg('CHEMBL1688530', 'dinaciclib'),
         },
         {
           activityId: 'cdk2-2',

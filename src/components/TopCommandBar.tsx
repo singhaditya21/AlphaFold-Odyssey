@@ -3,8 +3,12 @@ import {
   ChevronDown,
   Compass,
   Dna,
+  Download,
+  FileCode2,
+  FileText,
   FlaskConical,
   GitCompare,
+  HelpCircle,
   KeyRound,
   Loader2,
   Play,
@@ -16,11 +20,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ODYSSEY_MISSIONS } from '../data/missions';
 import { getStoredGeminiApiKey } from '../services/geminiCopilot';
 import { searchRcsbPdbEntries, type PdbSearchHit } from '../services/pdbClient';
+import { buildScientificMarkdownReport, serializeStructureToPdb } from '../services/structureExporter';
 import { searchUniprotProteins, type UniprotSearchCandidate } from '../services/uniprotClient';
 import { useOdysseyStore } from '../store/useOdysseyStore';
 
 export const TopCommandBar: React.FC = () => {
   const [missionMenuOpen, setMissionMenuOpen] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -30,10 +36,15 @@ export const TopCommandBar: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const missionRef = useRef<HTMLDivElement | null>(null);
   const searchRef = useRef<HTMLDivElement | null>(null);
+  const exportRef = useRef<HTMLDivElement | null>(null);
 
   const activeMissionId = useOdysseyStore((s) => s.activeMissionId);
   const activeMode = useOdysseyStore((s) => s.activeMode);
   const activeModel = useOdysseyStore((s) => s.activeModel);
+  const superposedGhostModel = useOdysseyStore((s) => s.superposedGhostModel);
+  const superpositionResult = useOdysseyStore((s) => s.superpositionResult);
+  const paeData = useOdysseyStore((s) => s.paeData);
+  const chemblProfile = useOdysseyStore((s) => s.chemblProfile);
   const isSuperposed = useOdysseyStore((s) => s.isSuperposed);
   const isTourActive = useOdysseyStore((s) => s.isTourActive);
   const engine = useOdysseyStore((s) => s.engine);
@@ -47,6 +58,7 @@ export const TopCommandBar: React.FC = () => {
   const stopOdysseyTour = useOdysseyStore((s) => s.stopOdysseyTour);
   const setApiKeyModalOpen = useOdysseyStore((s) => s.setApiKeyModalOpen);
   const isApiKeyModalOpen = useOdysseyStore((s) => s.isApiKeyModalOpen);
+  const setShortcutsOpen = useOdysseyStore((s) => s.setShortcutsOpen);
 
   const activeMission = ODYSSEY_MISSIONS.find((m) => m.id === activeMissionId);
   const hasGeminiKey = Boolean(getStoredGeminiApiKey()) || isApiKeyModalOpen === false && Boolean(getStoredGeminiApiKey());
@@ -59,6 +71,9 @@ export const TopCommandBar: React.FC = () => {
       }
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setSearchOpen(false);
+      }
+      if (exportRef.current && !exportRef.current.contains(e.target as Node)) {
+        setExportMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', onDocClick);
@@ -123,6 +138,48 @@ export const TopCommandBar: React.FC = () => {
     }
   };
 
+  const triggerBlobDownload = (filename: string, content: string, mime: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+
+  const handleExportPdb = () => {
+    const target = isSuperposed && superposedGhostModel ? superposedGhostModel : activeModel;
+    if (!target) return;
+    const note =
+      isSuperposed && superpositionResult
+        ? `Kabsch SVD Aligned onto ${activeModel?.id} (RMSD ${superpositionResult.rmsd} A)`
+        : undefined;
+    const pdbContent = serializeStructureToPdb(target, note);
+    triggerBlobDownload(
+      `${target.id.toLowerCase()}${isSuperposed ? '-kabsch-aligned' : ''}.pdb`,
+      pdbContent,
+      'chemical/x-pdb',
+    );
+    setExportMenuOpen(false);
+  };
+
+  const handleExportReport = () => {
+    if (!activeModel) return;
+    const report = buildScientificMarkdownReport({
+      model: activeModel,
+      paeData,
+      chemblProfile,
+      superposition: superpositionResult,
+    });
+    triggerBlobDownload(
+      `alphafold-odyssey-${activeModel.id.toLowerCase()}-brief.md`,
+      report,
+      'text/markdown',
+    );
+    setExportMenuOpen(false);
+  };
+
   const handleSnapshot = () => {
     if (!engine) return;
     const url = engine.captureSnapshotDataUrl();
@@ -130,6 +187,7 @@ export const TopCommandBar: React.FC = () => {
     link.download = `alphafold-odyssey-${activeModel?.id ?? 'universe'}.png`;
     link.href = url;
     link.click();
+    setExportMenuOpen(false);
   };
 
   const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -361,46 +419,46 @@ export const TopCommandBar: React.FC = () => {
       {/* Right Mode Switcher & Utility Actions */}
       <div className="pointer-events-auto flex items-center gap-2">
         {/* Source Switcher: Holo PDB vs AlphaFold vs Kabsch Superpose */}
-        <div className="glass-panel rounded-xl p-1 flex items-center gap-1 text-xs">
+        <div className="glass-panel rounded-xl p-1 flex items-center gap-1 text-xs shrink-0">
           <button
             type="button"
             onClick={() => switchStructureSource('pdb')}
-            className={`px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
               activeMode === 'pdb' && !isSuperposed
                 ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
             title="Experimental RCSB PDB Co-Crystal Structure"
           >
-            <FlaskConical className="w-3.5 h-3.5" />
+            <FlaskConical className="w-3.5 h-3.5 shrink-0" />
             <span>Holo PDB</span>
           </button>
 
           <button
             type="button"
             onClick={() => switchStructureSource('alphafold')}
-            className={`px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
               activeMode === 'alphafold' && !isSuperposed
                 ? 'bg-blue-500/25 text-blue-200 border border-blue-400/40'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
             title="Full-Length AlphaFold Predicted Model"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>AlphaFold</span>
           </button>
 
           <button
             type="button"
             onClick={() => toggleSuperposition()}
-            className={`px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
               isSuperposed
                 ? 'bg-violet-500/30 text-violet-100 border border-violet-400/50'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
             title="Kabsch 3D SVD Alignment: Superpose AlphaFold onto Experimental PDB"
           >
-            <GitCompare className="w-3.5 h-3.5" />
+            <GitCompare className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden lg:inline">Superpose</span>
           </button>
         </div>
@@ -422,14 +480,55 @@ export const TopCommandBar: React.FC = () => {
           <Upload className="w-4 h-4" />
         </button>
 
-        {/* Export PNG Snapshot */}
+        {/* Export Dropdown (PNG Snapshot, Aligned .PDB, Scientific Markdown Brief) */}
+        <div ref={exportRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setExportMenuOpen((v) => !v)}
+            className="glass-panel rounded-xl p-2.5 text-slate-300 hover:text-cyan-300 hover:border-cyan-400/45 transition cursor-pointer"
+            title="Export PNG Snapshot, Aligned .PDB Coordinates, or Scientific Brief"
+          >
+            <Download className="w-4 h-4" />
+          </button>
+
+          {exportMenuOpen && (
+            <div className="absolute right-0 mt-2 w-56 glass-panel rounded-xl p-1.5 shadow-2xl border-slate-700/80 space-y-1 z-50 text-xs">
+              <button
+                type="button"
+                onClick={handleSnapshot}
+                className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 flex items-center gap-2 cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Capture 3D PNG Snapshot</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportPdb}
+                className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 flex items-center gap-2 cursor-pointer"
+              >
+                <FileCode2 className="w-3.5 h-3.5 text-emerald-400" />
+                <span>{isSuperposed ? 'Export Aligned AF .PDB' : 'Export Structure .PDB'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleExportReport}
+                className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-800/80 text-slate-200 flex items-center gap-2 cursor-pointer"
+              >
+                <FileText className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Export Pocket & SAR Brief (.md)</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Keyboard Shortcuts Guide */}
         <button
           type="button"
-          onClick={handleSnapshot}
-          className="glass-panel rounded-xl p-2.5 text-slate-300 hover:text-cyan-300 hover:border-cyan-400/45 transition cursor-pointer"
-          title="Capture high-resolution 3D PNG snapshot"
+          onClick={() => setShortcutsOpen(true)}
+          className="glass-panel rounded-xl p-2.5 text-slate-300 hover:text-cyan-300 hover:border-cyan-400/45 transition cursor-pointer hidden sm:flex"
+          title="Keyboard Shortcuts (?)"
         >
-          <Camera className="w-4 h-4" />
+          <HelpCircle className="w-4 h-4" />
         </button>
 
         {/* Gemini API Key & Data Attribution Modal */}

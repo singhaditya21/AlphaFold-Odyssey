@@ -59,6 +59,7 @@ interface OdysseyState {
   surfaceMode: SurfaceMode;
   qualityPreset: QualityPreset;
   showInteractions: boolean;
+  show3DLabels: boolean;
   autoRotate: boolean;
   thermalDisorder: boolean;
   signalWave: boolean;
@@ -77,7 +78,10 @@ interface OdysseyState {
 
   // HUD Panels & Modals
   rightTab: RightDeckTab;
+  isLeftDockCollapsed: boolean;
+  isRightDockCollapsed: boolean;
   isApiKeyModalOpen: boolean;
+  isShortcutsOpen: boolean;
 
   // Gemini AI Copilot
   copilotMessages: CopilotMessage[];
@@ -101,6 +105,7 @@ interface OdysseyState {
   setSurfaceMode: (mode: SurfaceMode) => void;
   setQualityPreset: (preset: QualityPreset) => void;
   setShowInteractions: (show: boolean) => void;
+  setShow3DLabels: (show: boolean) => void;
   setAutoRotate: (enabled: boolean) => void;
   setThermalDisorder: (enabled: boolean) => void;
   setSignalWave: (enabled: boolean) => void;
@@ -119,8 +124,11 @@ interface OdysseyState {
   stopOdysseyTour: () => void;
 
   setRightTab: (tab: RightDeckTab) => void;
+  setLeftDockCollapsed: (collapsed: boolean) => void;
+  setRightDockCollapsed: (collapsed: boolean) => void;
   setSelectedChemblCompound: (chemblId: string) => void;
   setApiKeyModalOpen: (open: boolean) => void;
+  setShortcutsOpen: (open: boolean) => void;
 
   sendCopilotPrompt: (prompt: string) => Promise<void>;
   executeSceneCommand: (cmd: SceneActionCommand) => Promise<void>;
@@ -175,6 +183,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   surfaceMode: 'pocket_hologram',
   qualityPreset: 'balanced',
   showInteractions: true,
+  show3DLabels: true,
   autoRotate: false,
   thermalDisorder: false,
   signalWave: true,
@@ -190,7 +199,10 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   tourChapterIndex: 0,
 
   rightTab: 'structure',
+  isLeftDockCollapsed: typeof window !== 'undefined' ? window.innerWidth < 1150 : false,
+  isRightDockCollapsed: false,
   isApiKeyModalOpen: false,
+  isShortcutsOpen: false,
 
   copilotMessages: [
     {
@@ -231,6 +243,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
       isSuperposed: false,
       superposedGhostModel: null,
       superpositionResult: null,
+      isLoadingPae: false,
       highlightedRange: null,
       selectedResidueIndex: null,
       measurements: [],
@@ -261,11 +274,17 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
       uniprotId: mission.uniprotId,
       targetChemblId: mission.chemblTargetId,
       baselineProfile: mission.curatedChemblProfile,
-    }).then((chem) => {
-      if (activeLoadRequestToken === token) {
-        set({ chemblProfile: chem, isLoadingChembl: false });
-      }
-    });
+    })
+      .then((chem) => {
+        if (activeLoadRequestToken === token) {
+          set({ chemblProfile: chem, isLoadingChembl: false });
+        }
+      })
+      .finally(() => {
+        if (activeLoadRequestToken === token) {
+          set({ isLoadingChembl: false });
+        }
+      });
 
     if (mode === 'pdb') {
       const { model, warning } = await fetchPdbStructure(mission.pdbId, {
@@ -300,11 +319,15 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
       get().engine?.setStructure(af.model, { fitCamera: true });
 
       if (af.paeUrl) {
-        fetchAlphaFoldPae(af.paeUrl, af.model).then((livePae) => {
-          if (activeLoadRequestToken === token) {
-            set({ paeData: livePae, isLoadingPae: false });
-          }
-        });
+        fetchAlphaFoldPae(af.paeUrl, af.model)
+          .then((livePae) => {
+            if (activeLoadRequestToken === token) {
+              set({ paeData: livePae, isLoadingPae: false });
+            }
+          })
+          .finally(() => {
+            set({ isLoadingPae: false });
+          });
       }
     }
   },
@@ -322,6 +345,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
       isSuperposed: false,
       superposedGhostModel: null,
       superpositionResult: null,
+      isLoadingPae: false,
       highlightedRange: null,
     });
     state.engine?.setSuperposedModel(null);
@@ -407,11 +431,15 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
       get().engine?.setStructure(af.model, { fitCamera: true });
 
       if (af.paeUrl) {
-        fetchAlphaFoldPae(af.paeUrl, af.model).then((livePae) => {
-          if (activeLoadRequestToken === token) {
-            set({ paeData: livePae, isLoadingPae: false });
-          }
-        });
+        fetchAlphaFoldPae(af.paeUrl, af.model)
+          .then((livePae) => {
+            if (activeLoadRequestToken === token) {
+              set({ paeData: livePae, isLoadingPae: false });
+            }
+          })
+          .finally(() => {
+            set({ isLoadingPae: false });
+          });
       }
     }
   },
@@ -509,11 +537,15 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
         eng.setStructure(af.model, { fitCamera: true });
       }
       if (af.paeUrl) {
-        fetchAlphaFoldPae(af.paeUrl, af.model).then((livePae) => {
-          if (activeLoadRequestToken === token) {
-            set({ paeData: livePae, isLoadingPae: false });
-          }
-        });
+        fetchAlphaFoldPae(af.paeUrl, af.model)
+          .then((livePae) => {
+            if (activeLoadRequestToken === token) {
+              set({ paeData: livePae, isLoadingPae: false });
+            }
+          })
+          .finally(() => {
+            set({ isLoadingPae: false });
+          });
       }
     } else {
       set({
@@ -662,6 +694,8 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
     get().engine?.setShowInteractions(show);
   },
 
+  setShow3DLabels: (show) => set({ show3DLabels: show }),
+
   setAutoRotate: (enabled) => {
     set({ autoRotate: enabled });
     get().engine?.setAutoRotate(enabled);
@@ -799,6 +833,8 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   },
 
   setRightTab: (tab) => set({ rightTab: tab }),
+  setLeftDockCollapsed: (collapsed) => set({ isLeftDockCollapsed: collapsed }),
+  setRightDockCollapsed: (collapsed) => set({ isRightDockCollapsed: collapsed }),
 
   setSelectedChemblCompound: (chemblId) => {
     const curr = get().chemblProfile;
@@ -812,6 +848,7 @@ export const useOdysseyStore = create<OdysseyState>((set, get) => ({
   },
 
   setApiKeyModalOpen: (open) => set({ isApiKeyModalOpen: open }),
+  setShortcutsOpen: (open) => set({ isShortcutsOpen: open }),
 
   sendCopilotPrompt: async (prompt) => {
     const trimmed = prompt.trim();

@@ -16,6 +16,70 @@ export const App: React.FC = () => {
     loadMission(DEFAULT_MISSION_ID);
   }, [loadMission]);
 
+  // Responsive narrow-viewport auto-collapse so split-screen tabs always keep a generous 3D viewport
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1150px)');
+    const handleViewportChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      if (e.matches) {
+        useOdysseyStore.getState().setLeftDockCollapsed(true);
+      }
+    };
+    handleViewportChange(mq);
+    mq.addEventListener('change', handleViewportChange);
+    return () => mq.removeEventListener('change', handleViewportChange);
+  }, []);
+
+  // Global scientist keyboard shortcuts (ignored when typing inside inputs)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const s = useOdysseyStore.getState();
+      switch (e.key) {
+        case 'l':
+        case 'L':
+          s.focusBoundLigand();
+          break;
+        case 's':
+        case 'S':
+          s.toggleSuperposition();
+          break;
+        case 'r':
+        case 'R':
+          s.resetCameraView();
+          break;
+        case 'm':
+        case 'M':
+          s.toggleMeasureMode();
+          break;
+        case 'd':
+        case 'D':
+          s.setThermalDisorder(!s.thermalDisorder);
+          break;
+        case 'b':
+        case 'B':
+          s.setShow3DLabels(!s.show3DLabels);
+          break;
+        case ' ':
+          e.preventDefault();
+          s.setAutoRotate(!s.autoRotate);
+          break;
+        case '?':
+          s.setShortcutsOpen(!s.isShortcutsOpen);
+          break;
+        case 'Escape':
+          if (s.isShortcutsOpen) s.setShortcutsOpen(false);
+          if (s.isApiKeyModalOpen) s.setApiKeyModalOpen(false);
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#030712] text-slate-100">
       <Viewport3D />

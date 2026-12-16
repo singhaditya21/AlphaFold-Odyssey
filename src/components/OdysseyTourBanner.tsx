@@ -9,6 +9,8 @@ export const OdysseyTourBanner: React.FC = () => {
   const chapterIndex = useOdysseyStore((s) => s.tourChapterIndex);
   const setTourChapter = useOdysseyStore((s) => s.setTourChapter);
   const stopOdysseyTour = useOdysseyStore((s) => s.stopOdysseyTour);
+  const isLeftDockCollapsed = useOdysseyStore((s) => s.isLeftDockCollapsed);
+  const isRightDockCollapsed = useOdysseyStore((s) => s.isRightDockCollapsed);
 
   if (!isTourActive || !activeMissionId) return null;
 
@@ -19,7 +21,14 @@ export const OdysseyTourBanner: React.FC = () => {
   const total = mission.chapters.length;
 
   return (
-    <div className="absolute bottom-[88px] left-1/2 -translate-x-1/2 z-25 w-[min(620px,92vw)] glass-panel rounded-2xl p-4 border-cyan-400/35 shadow-2xl">
+    <div
+      style={{
+        left: isLeftDockCollapsed ? 64 : 268,
+        right: isRightDockCollapsed ? 64 : 412,
+      }}
+      className="pointer-events-none absolute bottom-[80px] z-25 flex justify-center px-2"
+    >
+      <div className="pointer-events-auto w-full max-w-[600px] glass-panel rounded-2xl p-3.5 border-cyan-400/35 shadow-2xl">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-code font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/35 flex items-center gap-1">
@@ -89,6 +98,7 @@ export const OdysseyTourBanner: React.FC = () => {
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

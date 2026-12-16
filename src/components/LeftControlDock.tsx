@@ -12,9 +12,10 @@ import {
   Ruler,
   Sliders,
   Sparkles,
+  Tag,
   Waves,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React from 'react';
 import { useOdysseyStore } from '../store/useOdysseyStore';
 import type { ColorScheme, QualityPreset, RenderRepresentation, SurfaceMode } from '../types/odyssey';
 
@@ -44,13 +45,15 @@ const SURFACE_MODES: Array<{ id: SurfaceMode; label: string }> = [
 ];
 
 export const LeftControlDock: React.FC = () => {
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useOdysseyStore((s) => s.isLeftDockCollapsed);
+  const setCollapsed = useOdysseyStore((s) => s.setLeftDockCollapsed);
 
   const representation = useOdysseyStore((s) => s.representation);
   const colorScheme = useOdysseyStore((s) => s.colorScheme);
   const surfaceMode = useOdysseyStore((s) => s.surfaceMode);
   const qualityPreset = useOdysseyStore((s) => s.qualityPreset);
   const showInteractions = useOdysseyStore((s) => s.showInteractions);
+  const show3DLabels = useOdysseyStore((s) => s.show3DLabels);
   const thermalDisorder = useOdysseyStore((s) => s.thermalDisorder);
   const signalWave = useOdysseyStore((s) => s.signalWave);
   const autoRotate = useOdysseyStore((s) => s.autoRotate);
@@ -62,6 +65,7 @@ export const LeftControlDock: React.FC = () => {
   const setSurfaceMode = useOdysseyStore((s) => s.setSurfaceMode);
   const setQualityPreset = useOdysseyStore((s) => s.setQualityPreset);
   const setShowInteractions = useOdysseyStore((s) => s.setShowInteractions);
+  const setShow3DLabels = useOdysseyStore((s) => s.setShow3DLabels);
   const setThermalDisorder = useOdysseyStore((s) => s.setThermalDisorder);
   const setSignalWave = useOdysseyStore((s) => s.setSignalWave);
   const setAutoRotate = useOdysseyStore((s) => s.setAutoRotate);
@@ -224,6 +228,19 @@ export const LeftControlDock: React.FC = () => {
               checked={showInteractions}
               onChange={(e) => setShowInteractions(e.target.checked)}
               className="accent-cyan-400 cursor-pointer"
+            />
+          </label>
+
+          <label className="flex items-center justify-between text-xs text-slate-300 py-1 cursor-pointer">
+            <span className="flex items-center gap-1.5" title="Floating 3D pins on bound ligand & hotspot residues">
+              <Tag className="w-3.5 h-3.5 text-emerald-400" />
+              3D Spatial Labels
+            </span>
+            <input
+              type="checkbox"
+              checked={show3DLabels}
+              onChange={(e) => setShow3DLabels(e.target.checked)}
+              className="accent-emerald-400 cursor-pointer"
             />
           </label>
 

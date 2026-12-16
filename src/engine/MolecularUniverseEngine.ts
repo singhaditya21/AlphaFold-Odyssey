@@ -6,9 +6,11 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { StructureModel, Vec3 } from '../types/molecular';
 import type {
+  Anchor3DLabelSpec,
   ColorScheme,
   DistanceMeasurement,
   HoverInspection,
+  Projected3DLabel,
   QualityPreset,
   RenderRepresentation,
   SurfaceMode,
@@ -26,6 +28,7 @@ export interface EngineCallbacks {
   onHover?: (info: HoverInspection | null) => void;
   onSelectResidue?: (residueIndex: number, resSeq: number) => void;
   onMeasurePick?: (pick: { label: string; position: Vec3 }) => void;
+  onProjectLabels?: (labels: Projected3DLabel[]) => void;
 }
 
 interface PickableTarget {
@@ -88,6 +91,9 @@ export class MolecularUniverseEngine {
   private pointerNdc = new THREE.Vector2();
   private pointerDownPos = { x: 0, y: 0 };
   private lastHoverCheck = 0;
+  private spatialAnchors: Anchor3DLabelSpec[] = [];
+  private lastLabelProjectTime = 0;
+  private scratchProjVec = new THREE.Vector3();
 
   private cameraTween: CameraTween | null = null;
   private clock = new THREE.Clock();
@@ -273,6 +279,11 @@ export class MolecularUniverseEngine {
   public setMeasureMode(enabled: boolean): void {
     this.measureMode = enabled;
     this.renderer.domElement.style.cursor = enabled ? 'crosshair' : 'grab';
+  }
+
+  public setSpatialAnchors(anchors: Anchor3DLabelSpec[]): void {
+    this.spatialAnchors = anchors;
+    this.projectSpatialLabels(true);
   }
 
   public setMeasurements(measurements: DistanceMeasurement[], pendingPoint: Vec3 | null): void {
@@ -770,6 +781,41 @@ export class MolecularUniverseEngine {
     this.renderer.setSize(width, height);
     this.composer.setSize(width, height);
     this.bloomPass.setSize(width, height);
+    this.projectSpatialLabels(true);
+  }
+
+  private projectSpatialLabels(force: boolean): void {
+    if (!this.callbacks.onProjectLabels) return;
+    if (this.spatialAnchors.length === 0) {
+      if (force) this.callbacks.onProjectLabels([]);
+      return;
+    }
+
+    const now = performance.now();
+    if (!force && now - this.lastLabelProjectTime < 36) return;
+    this.lastLabelProjectTime = now;
+
+    const width = this.container.clientWidth || window.innerWidth;
+    const height = this.container.clientHeight || window.innerHeight;
+
+    const projected: Projected3DLabel[] = this.spatialAnchors.map((anchor) => {
+      this.scratchProjVec.set(anchor.position.x, anchor.position.y, anchor.position.z);
+      this.scratchProjVec.project(this.camera);
+
+      const inFront = this.scratchProjVec.z >= -1 && this.scratchProjVec.z <= 1;
+      const sx = (this.scratchProjVec.x * 0.5 + 0.5) * width;
+      const sy = (-this.scratchProjVec.y * 0.5 + 0.5) * height;
+      const onScreen = inFront && sx >= 16 && sx <= width - 16 && sy >= 56 && sy <= height - 56;
+
+      return {
+        ...anchor,
+        screenX: Math.round(sx),
+        screenY: Math.round(sy),
+        visible: onScreen,
+      };
+    });
+
+    this.callbacks.onProjectLabels(projected);
   }
 
   private disposeGroup(group: THREE.Group): void {
@@ -833,6 +879,8 @@ export class MolecularUniverseEngine {
       const pulse = 1.0 + 0.18 * Math.sin(elapsed * 4.2);
       this.selectionMarker.scale.setScalar(pulse);
     }
+
+    this.projectSpatialLabels(false);
 
     if (this.quality === 'performance') {
       this.renderer.render(this.scene, this.camera);

@@ -73,6 +73,21 @@ export interface DistanceMeasurement {
   distance: number; // Angstroms
 }
 
+export interface Anchor3DLabelSpec {
+  id: string;
+  text: string;
+  subtext?: string;
+  kind: 'ligand' | 'hotspot' | 'measurement';
+  position: Vec3;
+  resSeq?: number;
+}
+
+export interface Projected3DLabel extends Anchor3DLabelSpec {
+  screenX: number;
+  screenY: number;
+  visible: boolean;
+}
+
 export interface HoverInspection {
   residueIndex: number;
   chainId: string;

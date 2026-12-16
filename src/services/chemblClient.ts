@@ -7,7 +7,13 @@ import type {
 import { fetchJsonCached } from './httpCache';
 
 const CHEMBL_BASE = 'https://www.ebi.ac.uk/chembl/api/data';
-const chemblImage = (id: string) => `${CHEMBL_BASE}/image/${encodeURIComponent(id)}.svg`;
+const compoundImage = (chemblId: string, prefName?: string | null) => {
+  const cleanName = prefName?.trim();
+  if (cleanName && /^[A-Za-z0-9 -]+$/.test(cleanName) && !cleanName.startsWith('CHEMBL')) {
+    return `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(cleanName)}/PNG?record_type=2d&image_size=320x320`;
+  }
+  return `${CHEMBL_BASE}/image/${encodeURIComponent(chemblId)}.svg`;
+};
 
 const UNIT_TO_NM: Record<string, number> = {
   nm: 1,
@@ -104,7 +110,7 @@ export async function fetchChemblTargetIntelligence(options: {
         }>;
       }>(
         `${CHEMBL_BASE}/target.json?target_components__accession=${encodeURIComponent(uniprotId)}&limit=5`,
-        { timeoutMs: 11000 },
+        { timeoutMs: 5500, retries: 0 },
       );
 
       const singleProt =
@@ -131,7 +137,8 @@ export async function fetchChemblTargetIntelligence(options: {
           max_phase?: number;
         }>;
       }>(`${CHEMBL_BASE}/mechanism.json?target_chembl_id=${encodeURIComponent(targetId)}&limit=12`, {
-        timeoutMs: 11000,
+        timeoutMs: 5500,
+        retries: 0,
       }).catch(() => ({ mechanisms: [] })),
       fetchJsonCached<{
         activities?: Array<{
@@ -150,7 +157,7 @@ export async function fetchChemblTargetIntelligence(options: {
       }>(
         `${CHEMBL_BASE}/activity.json?target_chembl_id=${encodeURIComponent(targetId)}` +
           `&standard_type__in=IC50,Ki,Kd&pchembl_value__isnull=false&order_by=-pchembl_value&limit=24`,
-        { timeoutMs: 12000 },
+        { timeoutMs: 6000, retries: 0 },
       ).catch(() => ({ activities: [] })),
     ]);
 
@@ -168,7 +175,7 @@ export async function fetchChemblTargetIntelligence(options: {
       const idList = Array.from(molIdsSet).slice(0, 18).join(',');
       const molResp = await fetchJsonCached<{ molecules?: RawChemblMolecule[] }>(
         `${CHEMBL_BASE}/molecule.json?molecule_chembl_id__in=${encodeURIComponent(idList)}&limit=20`,
-        { timeoutMs: 11000 },
+        { timeoutMs: 5500, retries: 0 },
       ).catch(() => ({ molecules: [] }));
 
       for (const mol of molResp.molecules ?? []) {
@@ -195,7 +202,7 @@ export async function fetchChemblTargetIntelligence(options: {
         firstApproval: mol?.first_approval ?? baselineMatch?.firstApproval ?? null,
         smiles: mol?.molecule_structures?.canonical_smiles ?? baselineMatch?.smiles ?? null,
         pdbLigandCode: baselineMatch?.pdbLigandCode ?? null,
-        imageUrl: chemblImage(m.molecule_chembl_id),
+        imageUrl: baselineMatch?.imageUrl ?? compoundImage(m.molecule_chembl_id, mol?.pref_name),
         properties: mol ? extractLipinski(mol) : (baselineMatch?.properties ?? extractLipinski()),
       });
     }
@@ -234,7 +241,7 @@ export async function fetchChemblTargetIntelligence(options: {
         assayDescription: act.assay_description ?? 'Biochemical target potency assay',
         maxPhase: Number(act.molecule_max_phase ?? mol?.max_phase ?? 0),
         smiles: act.canonical_smiles ?? mol?.molecule_structures?.canonical_smiles ?? null,
-        imageUrl: chemblImage(act.molecule_chembl_id),
+        imageUrl: compoundImage(act.molecule_chembl_id, act.molecule_pref_name ?? mol?.pref_name),
         properties: mol ? extractLipinski(mol) : undefined,
       });
 

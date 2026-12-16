@@ -372,17 +372,17 @@ export function summarizeConfidence(residues: ResidueRecord[], source: Structure
   let isDisorderedWarning = false;
 
   if (confTotal >= 0.7) {
-    if (veryLowFraction > 0.15) {
+    if (veryLowFraction >= 0.15) {
       conclusion =
         'Mostly high-confidence ordered fold accompanied by notable intrinsically disordered segments (pLDDT < 50).';
-      isDisorderedWarning = veryLowFraction >= 0.25;
+      isDisorderedWarning = veryLowFraction >= 0.2;
     } else {
       conclusion = 'Confidently predicted, globally well-ordered 3D fold suitable for pocket & docking analysis.';
     }
   } else if (confTotal >= 0.4) {
-    if (veryLowFraction >= 0.3) {
+    if (veryLowFraction >= 0.2) {
       conclusion =
-        'Modular mixture of ordered domains and extensive intrinsically disordered regions—restrict docking to high-pLDDT domains.';
+        'Modular mixture of ordered domains and significant intrinsically disordered regions—restrict docking to high-pLDDT domains.';
       isDisorderedWarning = true;
     } else {
       conclusion = 'Moderate overall prediction confidence with flexible surface loops.';
