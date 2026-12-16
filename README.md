@@ -3,6 +3,17 @@
 > **Cinematic 3D Molecular & Drug-Discovery Universe**
 > *Three.js · Custom GLSL Shaders · AlphaFold DB · RCSB PDB · UniProtKB · ChEMBL · Gemini AI*
 
+[![Live Demo](https://img.shields.io/badge/Live_3D_Universe-Launch_AlphaFold_Odyssey-06b6d4?style=for-the-badge&logo=webgl&logoColor=white)](https://singhaditya21.github.io/AlphaFold-Odyssey/)
+[![CI](https://github.com/singhaditya21/AlphaFold-Odyssey/actions/workflows/ci.yml/badge.svg)](https://github.com/singhaditya21/AlphaFold-Odyssey/actions/workflows/ci.yml)
+[![Deploy GitHub Pages](https://github.com/singhaditya21/AlphaFold-Odyssey/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/singhaditya21/AlphaFold-Odyssey/actions/workflows/deploy-pages.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
+
+- **Live Application:** https://singhaditya21.github.io/AlphaFold-Odyssey/
+- **Instant Deep-Link Scenes:**
+  - [KRAS G12C Kabsch Superposition + ΔCα Shift + Disease Variants](https://singhaditya21.github.io/AlphaFold-Odyssey/?mission=kras-sotorasib&mode=superpose&color=rmsd_deviation&variants=1)
+  - [TP53 AlphaFold Order vs. Intrinsic Disorder + 2D PAE](https://singhaditya21.github.io/AlphaFold-Odyssey/?mission=tp53-guardian&mode=alphafold&color=plddt)
+  - [BCR-ABL1 & Imatinib (Gleevec) DFG-Out Pocket Hologram](https://singhaditya21.github.io/AlphaFold-Odyssey/?mission=abl1-imatinib&mode=pdb&rep=pocket_focus&surface=pocket_hologram)
+
 **AlphaFold Odyssey** is an interactive, real-time WebGL2 structural biology and medicinal chemistry platform that unifies **predicted proteome structures** (AlphaFold Protein Structure Database), **experimental co-crystal & cryo-EM complexes** (RCSB PDB), **functional & clinical variant annotations** (UniProtKB / ClinVar), **clinical drug & nanomolar SAR landscapes** (EMBL-EBI ChEMBL & PubChem), and **multimodal executable 3D AI reasoning** (Google Gemini Vision & Copilot).
 
 ![KRAS G12C Kabsch 3D Superposition, ΔCα Shift Coloring, Clinical Variants & Gemini Vision](docs/screenshots/kabsch-superposition-variants.png)
